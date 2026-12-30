@@ -71,25 +71,141 @@ h1, h2, .font-display {
   background: rgba(53, 94, 75, 0.55);
 }
 
-/* Interactive Task Cards (Calm Stationery Lift) */
+/* Interactive KPI Summary Tiles (Lively Spring Pop on Hover) */
+.kpi-tile {
+  cursor: default;
+  transition: transform 0.28s cubic-bezier(0.22, 1.4, 0.36, 1),
+              box-shadow 0.24s ease,
+              border-color 0.22s ease;
+  will-change: transform;
+}
+
+.kpi-tile:hover {
+  transform: translateY(-5px) scale(1.028);
+  box-shadow: 0 14px 28px rgba(29, 36, 32, 0.09), 0 4px 10px rgba(53, 94, 75, 0.08);
+  border-color: rgba(53, 94, 75, 0.34);
+}
+
+.kpi-tile .font-display {
+  display: inline-block;
+  transform-origin: left bottom;
+  transition: transform 0.26s cubic-bezier(0.22, 1.4, 0.36, 1),
+              color 0.2s ease;
+}
+
+.kpi-tile:hover .font-display {
+  transform: scale(1.08);
+  color: var(--tf-orange);
+}
+
+.kpi-tile:active {
+  transform: translateY(-2px) scale(1.005);
+}
+
+/* Interactive Priority Stream Strip Hover Pop */
+.animated-sage-strip {
+  transition: transform 0.26s cubic-bezier(0.22, 1.38, 0.36, 1),
+              box-shadow 0.24s ease,
+              border-color 0.22s ease;
+}
+
+.animated-sage-strip:hover {
+  transform: translateY(-3px) scale(1.008);
+  box-shadow: 0 12px 26px rgba(53, 94, 75, 0.12), 0 3px 8px rgba(29, 36, 32, 0.06);
+  border-color: rgba(53, 94, 75, 0.38);
+}
+
+/* Interactive Task Cards (Lively Pop-Up Lift + Glint Sheen) */
+.task-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.22, 1.38, 0.36, 1),
+              box-shadow 0.24s ease,
+              border-color 0.22s ease,
+              border-left-width 0.18s ease;
+}
+
+.task-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(108deg, transparent 32%, rgba(255, 255, 255, 0.42) 50%, transparent 68%);
+  transform: translateX(-110%);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 1;
+}
+
 .task-card:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(29, 36, 32, 0.06);
-  border-color: rgba(29, 36, 32, 0.22);
+  transform: translateY(-4px) scale(1.012);
+  box-shadow: 0 14px 30px rgba(29, 36, 32, 0.10), 0 4px 10px rgba(53, 94, 75, 0.08);
+  border-color: rgba(53, 94, 75, 0.30);
+  z-index: 4;
+}
+
+.task-card:hover::before {
+  transform: translateX(110%);
+}
+
+.task-card:active {
+  transform: translateY(-1px) scale(0.996);
+}
+
+/* Lively micro-lift on pill/day controls & utility buttons */
+.weekly-day-btn,
+.weekly-filter-pill {
+  transition: transform 0.22s cubic-bezier(0.22, 1.4, 0.36, 1),
+              background-color 0.18s ease,
+              border-color 0.18s ease,
+              box-shadow 0.18s ease;
+}
+
+.weekly-day-btn:hover,
+.weekly-filter-pill:hover {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 4px 10px rgba(53, 94, 75, 0.14);
+}
+
+.weekly-day-btn:active,
+.weekly-filter-pill:active {
+  transform: translateY(0) scale(0.96);
+}
+
+#btnToggleSound,
+#btnDataMenu,
+#btnUserProfile {
+  transition: transform 0.22s cubic-bezier(0.22, 1.4, 0.36, 1),
+              background-color 0.18s ease,
+              border-color 0.18s ease,
+              box-shadow 0.18s ease;
+}
+
+#btnToggleSound:hover,
+#btnDataMenu:hover,
+#btnUserProfile:hover {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 4px 10px rgba(29, 36, 32, 0.08);
 }
 
 /* Urgency borders (Sage & Linen cohesive tones) */
 .urgency-border-overdue {
-  border-left-width: 3px !important;
+  border-left-width: 3.5px !important;
   border-left-color: #9B4035 !important;
 }
 .urgency-border-critical {
-  border-left-width: 3px !important;
+  border-left-width: 3.5px !important;
   border-left-color: #8F6A30 !important;
 }
 .urgency-border-high {
-  border-left-width: 3px !important;
+  border-left-width: 3.5px !important;
   border-left-color: #355E4B !important;
+}
+.task-card.urgency-border-overdue:hover,
+.task-card.urgency-border-critical:hover,
+.task-card.urgency-border-high:hover,
+.task-card.urgency-border-medium:hover,
+.task-card.urgency-border-normal:hover {
+  border-left-width: 5px !important;
 }
 .urgency-border-medium {
   border-left-width: 3px !important;
@@ -1349,12 +1465,22 @@ h1, h2, .font-display {
   .dotted-arc-breathe,
   .olive-sprig,
   .ambient-wash-orb,
+  .kpi-tile,
+  .kpi-tile .font-display,
+  .task-card,
+  .task-card::before,
+  .weekly-day-btn,
+  .weekly-filter-pill,
+  #btnToggleSound,
+  #btnDataMenu,
+  #btnUserProfile,
   .animated-sage-strip,
   .animated-sage-banner,
   .animated-sage-banner::after {
     transition: none !important;
     animation: none !important;
   }
+  .task-card::before,
   .ambient-rail-bead,
   .animated-sage-banner::after {
     display: none;
