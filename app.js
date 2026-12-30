@@ -3219,6 +3219,7 @@
       splashLogo.style.height = `${fromLogo.height}px`;
       splashLogo.style.margin = '0';
       splashLogo.style.zIndex = '10001';
+      splashLogo.style.opacity = '1';
       splashLogo.style.transform = 'translate(0px, 0px) scale(1)';
       splashLogo.classList.add('is-flying');
 
@@ -3257,15 +3258,21 @@
         splashWord.style.letterSpacing = '-0.025em';
       }
 
-      // Cross-fade real header wordmark in right as the flying wordmark lands
+      // Cross-fade real header logo & wordmark in right as the flying elements dock
       setTimeout(() => {
         if (splashWord) splashWord.style.opacity = '0';
         headerWord?.classList.remove('header-logo-waiting');
         headerWord?.classList.add('header-logo-docked');
-      }, 620);
+      }, 820);
 
-      // 4. Dock cleanly with zero visual jump
-      setTimeout(finishDock, 920);
+      setTimeout(() => {
+        if (splashLogo) splashLogo.style.opacity = '0';
+        headerLogo?.classList.remove('header-logo-waiting');
+        headerLogo?.classList.add('header-logo-docked');
+      }, 1050);
+
+      // 4. Remove overlay cleanly after the slow cream backdrop iris finishes opening
+      setTimeout(finishDock, 1780);
     };
 
     const delayMs = prefersReducedMotion() ? 220 : 1950;

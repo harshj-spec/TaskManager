@@ -314,10 +314,10 @@ code, kbd, pre, .font-mono {
   inset: 0;
   background-color: var(--tf-cream);
   --splash-iris: 0%;
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--splash-iris), black calc(var(--splash-iris) + 6%));
-  mask-image: radial-gradient(circle at 50% 50%, transparent var(--splash-iris), black calc(var(--splash-iris) + 6%));
-  transition: --splash-iris 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.6s ease 0.2s;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--splash-iris), black calc(var(--splash-iris) + 10%));
+  mask-image: radial-gradient(circle at 50% 50%, transparent var(--splash-iris), black calc(var(--splash-iris) + 10%));
+  transition: --splash-iris 1.6s cubic-bezier(0.42, 0, 0.22, 1),
+              opacity 0.75s ease 0.95s;
 }
 
 #appSplashScreen.splash-docking .splash-backdrop {
@@ -356,11 +356,12 @@ code, kbd, pre, .font-mono {
 
 .splash-logo-badge.is-flying {
   animation: none !important;
-  opacity: 1 !important;
+  opacity: 1;
   transform-origin: top left;
-  transition: transform 0.88s cubic-bezier(0.22, 1, 0.36, 1),
-              border-radius 0.88s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.88s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+              border-radius 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.25s ease;
 }
 
 .splash-logo-badge.is-flying .splash-draw-board,
@@ -413,9 +414,9 @@ code, kbd, pre, .font-mono {
 .splash-wordmark.is-flying {
   animation: none !important;
   opacity: 1;
-  transition: transform 0.88s cubic-bezier(0.22, 1, 0.36, 1),
-              letter-spacing 0.88s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.28s ease;
+  transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+              letter-spacing 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.3s ease;
 }
 
 .splash-wordmark .splash-dot {
