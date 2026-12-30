@@ -924,7 +924,7 @@ h1, h2, .font-display {
   z-index: 0;
   overflow: hidden;
   background-color: var(--tf-cream);
-  background-image: radial-gradient(rgba(29, 36, 32, 0.14) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(29, 36, 32, 0.11) 1px, transparent 1px);
   background-size: 18px 18px;
   background-position: 0 0;
 }
@@ -975,9 +975,6 @@ h1, h2, .font-display {
   user-select: none;
   z-index: 0;
   overflow: hidden;
-  background-image: radial-gradient(rgba(29, 36, 32, 0.14) 1px, transparent 1px);
-  background-size: 18px 18px;
-  background-position: 0 -64px;
 }
 
 .ambient-margin-left {
@@ -1227,6 +1224,16 @@ h1, h2, .font-display {
   user-select: none;
   overflow: hidden;
   background-color: var(--tf-cream);
+}
+
+/* Uniform dotted linen paper grid across center, left, and right edges */
+.ambient-canvas-wash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(29, 36, 32, 0.11) 1px, transparent 1px);
+  background-size: 18px 18px;
+  background-position: 0 0;
 }
 
 .ambient-wash-orb {
