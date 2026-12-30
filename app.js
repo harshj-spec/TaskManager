@@ -3179,11 +3179,11 @@
       splash.classList.add('splash-hide');
       setTimeout(() => {
         splash.remove();
-      }, 950);
+      }, 600);
     };
 
     const reducedMotion = prefersReducedMotion();
-    const delayMs = reducedMotion ? 250 : 2550;
+    const delayMs = reducedMotion ? 200 : 1350;
     const timer = setTimeout(dismissSplash, delayMs);
 
     splash.addEventListener('click', () => {

@@ -299,15 +299,15 @@ code, kbd, pre, .font-mono {
   z-index: 9999;
   background-color: var(--tf-cream);
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
+  padding: 1.5rem;
   cursor: pointer;
   --splash-iris: 0%;
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--splash-iris), black calc(var(--splash-iris) + 6%));
-  mask-image: radial-gradient(circle at 50% 50%, transparent var(--splash-iris), black calc(var(--splash-iris) + 6%));
-  transition: --splash-iris 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.65s ease 0.25s;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--splash-iris), black calc(var(--splash-iris) + 5%));
+  mask-image: radial-gradient(circle at 50% 50%, transparent var(--splash-iris), black calc(var(--splash-iris) + 5%));
+  transition: --splash-iris 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.42s ease 0.14s;
 }
 
 #appSplashScreen.splash-hide {
@@ -316,82 +316,102 @@ code, kbd, pre, .font-mono {
   pointer-events: none;
 }
 
-#appSplashScreen.splash-hide .splash-logo-badge,
-#appSplashScreen.splash-hide .splash-wordmark-mask,
-#appSplashScreen.splash-hide .splash-tagline,
-#appSplashScreen.splash-hide .splash-accent-bar {
-  transform: scale(1.14);
+.splash-lockup {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  max-width: 94vw;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+#appSplashScreen.splash-hide .splash-lockup {
+  transform: scale(1.1);
   opacity: 0;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
 }
 
 .splash-logo-badge {
-  width: 96px;
-  height: 96px;
-  border-radius: 28px;
+  width: clamp(92px, 14vw, 128px);
+  height: clamp(92px, 14vw, 128px);
+  border-radius: 32px;
   background-color: var(--tf-orange);
   color: var(--tf-cream);
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   box-shadow: 0 24px 52px rgba(217, 84, 30, 0.32), 0 4px 12px rgba(17, 17, 17, 0.14);
-  transform: scale(0.35) rotate(-10deg);
+  transform: scale(0.45) rotate(-8deg);
   opacity: 0;
-  animation: splashBadgePop 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards;
+  animation: splashBadgePop 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards;
 }
 
 .splash-draw-board {
   stroke-dasharray: 110;
   stroke-dashoffset: 110;
-  animation: splashStrokeDraw 1.05s cubic-bezier(0.4, 0, 0.2, 1) 0.35s forwards;
+  animation: splashStrokeDraw 0.55s cubic-bezier(0.4, 0, 0.2, 1) 0.16s forwards;
 }
 
 .splash-draw-check {
   stroke-dasharray: 24;
   stroke-dashoffset: 24;
-  animation: splashStrokeDraw 0.6s cubic-bezier(0.16, 1, 0.3, 1) 1.08s forwards;
+  animation: splashStrokeDraw 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.54s forwards;
+}
+
+.splash-text-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
 }
 
 .splash-wordmark-mask {
   overflow: hidden;
-  margin-top: 22px;
+  padding-right: 2px;
 }
 
 .splash-wordmark {
-  font-size: 2.5rem;
+  font-size: clamp(1.9rem, 5vw, 3.1rem);
   font-weight: 900;
-  letter-spacing: -0.04em;
+  line-height: 1;
+  letter-spacing: 0.03em;
   color: var(--tf-ink);
-  transform: translateY(115%) scale(0.92);
+  transform: translateX(-18%) translateY(10%);
   opacity: 0;
-  animation: splashWordUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.72s forwards;
+  animation: splashWordSlide 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.32s forwards;
 }
 
 .splash-wordmark .splash-dot {
   color: var(--tf-orange);
 }
 
-.splash-tagline {
-  margin-top: 6px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
+.splash-byline {
+  margin-top: 8px;
+  font-size: clamp(0.76rem, 1.4vw, 0.92rem);
+  font-weight: 500;
+  letter-spacing: 0.06em;
   color: var(--tf-ink-muted);
   opacity: 0;
-  transform: translateY(10px);
-  animation: splashFadeUp 0.7s ease 1.15s forwards;
+  transform: translateY(6px);
+  animation: splashFadeUp 0.42s ease 0.55s forwards;
+}
+
+.splash-byline span {
+  font-weight: 800;
+  color: var(--tf-ink);
 }
 
 .splash-accent-bar {
-  margin-top: 24px;
-  width: 118px;
-  height: 3.5px;
+  margin-top: 12px;
+  width: 100%;
+  min-width: 120px;
+  height: 3px;
   border-radius: 9999px;
   background-color: rgba(17, 17, 17, 0.12);
   overflow: hidden;
   opacity: 0;
-  animation: splashFadeUp 0.45s ease 0.85s forwards;
+  animation: splashFadeUp 0.25s ease 0.42s forwards;
 }
 
 .splash-accent-bar > span {
@@ -399,14 +419,18 @@ code, kbd, pre, .font-mono {
   width: 100%;
   height: 100%;
   background-color: var(--tf-orange);
-  transform-origin: center center;
+  transform-origin: left center;
   transform: scaleX(0);
-  animation: splashBarFill 1.55s cubic-bezier(0.22, 1, 0.36, 1) 0.85s forwards;
+  animation: splashBarFill 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.42s forwards;
+}
+
+@keyframes splashWordSlide {
+  to { opacity: 1; transform: translateX(0) translateY(0); }
 }
 
 @keyframes splashBadgePop {
-  0% { opacity: 0; transform: scale(0.35) rotate(-10deg); }
-  68% { opacity: 1; transform: scale(1.06) rotate(1.5deg); }
+  0% { opacity: 0; transform: scale(0.45) rotate(-8deg); }
+  68% { opacity: 1; transform: scale(1.05) rotate(1deg); }
   100% { opacity: 1; transform: scale(1) rotate(0deg); }
 }
 
@@ -431,7 +455,7 @@ code, kbd, pre, .font-mono {
   .splash-draw-board,
   .splash-draw-check,
   .splash-wordmark,
-  .splash-tagline,
+  .splash-byline,
   .splash-accent-bar,
   .splash-accent-bar > span {
     animation: none !important;
