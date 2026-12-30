@@ -1215,6 +1215,113 @@ h1, h2, .font-display {
   50%      { transform: rotate(-2.6deg) translateY(-3px); }
 }
 
+/* ========================================== */
+/* LIVING SAGE & LINEN BACKGROUND WASH        */
+/* (Gentle daylight drift behind all tiles)   */
+/* ========================================== */
+.ambient-canvas-wash {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+  background-color: var(--tf-cream);
+}
+
+.ambient-wash-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(72px);
+  will-change: transform, opacity;
+}
+
+.ambient-wash-sage {
+  width: 52vw;
+  height: 52vw;
+  max-width: 720px;
+  max-height: 720px;
+  top: -12%;
+  left: 10%;
+  background: radial-gradient(circle, rgba(53, 94, 75, 0.20) 0%, rgba(182, 204, 190, 0.14) 45%, transparent 72%);
+  animation: washDriftSage 19s ease-in-out infinite alternate;
+}
+
+.ambient-wash-ochre {
+  width: 46vw;
+  height: 46vw;
+  max-width: 640px;
+  max-height: 640px;
+  bottom: -14%;
+  right: 8%;
+  background: radial-gradient(circle, rgba(143, 106, 48, 0.14) 0%, rgba(232, 222, 200, 0.22) 48%, transparent 74%);
+  animation: washDriftOchre 23s ease-in-out infinite alternate;
+}
+
+.ambient-wash-mist {
+  width: 44vw;
+  height: 44vw;
+  max-width: 600px;
+  max-height: 600px;
+  top: 28%;
+  left: 38%;
+  background: radial-gradient(circle, rgba(94, 133, 112, 0.18) 0%, rgba(226, 235, 229, 0.24) 50%, transparent 76%);
+  animation: washDriftMist 26s ease-in-out -6s infinite alternate;
+}
+
+@keyframes washDriftSage {
+  0%   { transform: translate3d(-4%, -2%, 0) scale(1);    opacity: 0.85; }
+  50%  { transform: translate3d(14%, 8%, 0)  scale(1.08); opacity: 1; }
+  100% { transform: translate3d(26%, 16%, 0) scale(0.96); opacity: 0.82; }
+}
+
+@keyframes washDriftOchre {
+  0%   { transform: translate3d(4%, 4%, 0)   scale(1);    opacity: 0.82; }
+  50%  { transform: translate3d(-12%, -8%, 0) scale(1.1); opacity: 1; }
+  100% { transform: translate3d(-24%, -14%, 0) scale(0.95); opacity: 0.85; }
+}
+
+@keyframes washDriftMist {
+  0%   { transform: translate3d(-16%, 6%, 0)  scale(0.94); opacity: 0.72; }
+  50%  { transform: translate3d(8%, -10%, 0)  scale(1.12); opacity: 1; }
+  100% { transform: translate3d(-6%, 14%, 0)  scale(1.02); opacity: 0.8; }
+}
+
+/* Soft animated sage strip (Priority Stream banner) */
+.animated-sage-strip {
+  background: linear-gradient(112deg, #E8EFE9 0%, #D6E3D9 35%, #F2EDE1 64%, #E8EFE9 100%);
+  background-size: 240% 240%;
+  animation: sageGradientShift 14s ease-in-out infinite;
+}
+
+/* Animated deep-sage banner (How to improve TaskFlow) */
+.animated-sage-banner {
+  background: linear-gradient(125deg, #28493A 0%, #355E4B 36%, #45735C 56%, #28493A 100%);
+  background-size: 240% 240%;
+  animation: sageGradientShift 12s ease-in-out infinite;
+}
+
+.animated-sage-banner::after {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  background: linear-gradient(108deg, transparent 36%, rgba(250, 249, 245, 0.10) 50%, transparent 64%);
+  transform: translateX(-60%);
+  animation: sageSheenSweep 11s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes sageGradientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes sageSheenSweep {
+  0%, 30%  { transform: translateX(-65%); }
+  70%, 100%{ transform: translateX(65%); }
+}
+
 /* Reduced Motion Respect */
 @media (prefers-reduced-motion: reduce) {
   .nav-glide-pill,
@@ -1233,11 +1340,16 @@ h1, h2, .font-display {
   .wave-contour,
   .dotted-arc-drift,
   .dotted-arc-breathe,
-  .olive-sprig {
+  .olive-sprig,
+  .ambient-wash-orb,
+  .animated-sage-strip,
+  .animated-sage-banner,
+  .animated-sage-banner::after {
     transition: none !important;
     animation: none !important;
   }
-  .ambient-rail-bead {
+  .ambient-rail-bead,
+  .animated-sage-banner::after {
     display: none;
   }
   .skeleton-bar,
