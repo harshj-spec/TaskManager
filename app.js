@@ -1,7 +1,7 @@
 /**
  * TaskFlow — Full Application Core Logic
- * Tasks, Dynamic Urgency Engine, Upgraded Dark Mode,
- * Feature Suggestions Analyzer, Support Help Center, and Auth Profiles
+ * Tasks, Dynamic Urgency Engine, Daily & Weekly Recurrence,
+ * Feature Suggestions, Support Help Center, and Auth Profiles
  */
 
 (function () {
@@ -29,6 +29,9 @@
         priority: 'urgent',
         isDaily: false,
         dailyTime: '',
+        isWeekly: false,
+        weeklyDays: [],
+        weeklyTime: '',
         dueDate: today,
         dueTime: '17:00',
         completedDates: [],
@@ -52,6 +55,9 @@
         priority: 'high',
         isDaily: true,
         dailyTime: '10:00',
+        isWeekly: false,
+        weeklyDays: [],
+        weeklyTime: '',
         dueDate: today,
         dueTime: '10:00',
         completedDates: [],
@@ -72,6 +78,9 @@
         priority: 'high',
         isDaily: false,
         dailyTime: '',
+        isWeekly: false,
+        weeklyDays: [],
+        weeklyTime: '',
         dueDate: today,
         dueTime: '14:30',
         completedDates: [],
@@ -95,6 +104,9 @@
         priority: 'medium',
         isDaily: false,
         dailyTime: '',
+        isWeekly: false,
+        weeklyDays: [],
+        weeklyTime: '',
         dueDate: today,
         dueTime: '11:00',
         completedDates: [],
@@ -108,6 +120,29 @@
         completed: true,
         completedAt: new Date().toISOString(),
         createdAt: new Date().toISOString()
+      },
+      {
+        id: 'task_sample_weekly_1',
+        title: 'Weekly Thursday Review & Planning',
+        description: 'Review progress and plan upcoming deliverables every Thursday.',
+        category: 'Routine',
+        priority: 'medium',
+        isDaily: false,
+        dailyTime: '',
+        isWeekly: true,
+        weeklyDays: [4],
+        weeklyTime: '18:00',
+        dueDate: getNextWeeklyDate([4], today),
+        dueTime: '18:00',
+        completedDates: [],
+        schedules: [],
+        subtasks: [
+          { id: 'sub_w1_1', title: 'Check completed goals', done: false },
+          { id: 'sub_w1_2', title: 'Set priorities for next week', done: false }
+        ],
+        completed: false,
+        completedAt: null,
+        createdAt: new Date().toISOString()
       }
     ];
   }
@@ -116,18 +151,21 @@
   let state = {
     currentPage: 'tasks', // 'tasks' | 'improve' | 'support' | 'privacy'
     tasks: [],
-    activeTab: 'urgency', // 'urgency' | 'today' | 'daily' | 'all'
+    activeTab: 'urgency', // 'urgency' | 'today' | 'daily' | 'weekly' | 'all'
     selectedDate: getTodayDateString(),
+    selectedWeeklyDay: 'ALL', // 'ALL' | '0'..'6'
     searchQuery: '',
     filterCategory: 'ALL',
     completedSectionCollapsed: false,
     soundEnabled: true,
-    darkMode: false,
     currentUser: null, // { email, createdAt }
-    accounts: [], // [{ email, password, createdAt }]
+    accounts: [], // [{ email, passwordHash, passwordSalt, hashAlgo, createdAt }]
     editingTaskId: null,
+    modalRepeatMode: 'none', // 'none' | 'daily' | 'weekly'
+    modalWeeklyDays: [],
     modalSubtasks: [],
-    modalSchedules: []
+    modalSchedules: [],
+    needsSkeleton: false
   };
 
   // --- Web Audio Synthesizer ---
@@ -163,9 +201,7 @@
           osc.start(now + idx * 0.05);
           osc.stop(now + idx * 0.05 + 0.3);
         });
-      } catch (e) {
-        console.warn('Audio playback error', e);
-      }
+      } catch (e) {}
     },
     playUncheck() {
       if (!state.soundEnabled) return;
@@ -190,9 +226,7 @@
 
         osc.start(now);
         osc.stop(now + 0.16);
-      } catch (e) {
-        console.warn('Audio playback error', e);
-      }
+      } catch (e) {}
     },
     playSubtask() {
       if (!state.soundEnabled) return;
@@ -217,9 +251,7 @@
 
         osc.start(now);
         osc.stop(now + 0.1);
-      } catch (e) {
-        console.warn('Audio playback error', e);
-      }
+      } catch (e) {}
     }
   };
 
@@ -248,7 +280,7 @@
       this.init();
       if (!this.ctx) return;
 
-      const colors = ['#2563eb', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4'];
+      const colors = ['#D9541E', '#111111', '#E88454', '#B84315', '#5B554C', '#F3EEE3'];
       const total = 40;
 
       for (let i = 0; i < total; i++) {
@@ -353,6 +385,111 @@
     return obj.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
   }
 
+  // --- Weekly Recurrence Helpers ---
+  const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const WEEKDAY_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  function parseLocalDate(dateStr) {
+    const [y, m, d] = (dateStr || getTodayDateString()).split('-').map(Number);
+    return new Date(y, m - 1, d, 0, 0, 0, 0);
+  }
+
+  function formatDateKey(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const day = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function getDayOfWeek(dateStr) {
+    return parseLocalDate(dateStr).getDay();
+  }
+
+  function normalizeWeeklyDays(days) {
+    if (!Array.isArray(days)) return [];
+    const valid = days
+      .map(Number)
+      .filter(n => Number.isInteger(n) && n >= 0 && n <= 6);
+    return Array.from(new Set(valid)).sort((a, b) => a - b);
+  }
+
+  function getNextWeeklyDate(weeklyDays, fromDateStr = null) {
+    const normalized = normalizeWeeklyDays(weeklyDays);
+    const start = parseLocalDate(fromDateStr || getTodayDateString());
+    if (normalized.length === 0) return formatDateKey(start);
+
+    for (let offset = 0; offset < 7; offset++) {
+      const candidate = new Date(start);
+      candidate.setDate(start.getDate() + offset);
+      if (normalized.includes(candidate.getDay())) {
+        return formatDateKey(candidate);
+      }
+    }
+    return formatDateKey(start);
+  }
+
+  function formatWeeklyDaysLabel(weeklyDays) {
+    const normalized = normalizeWeeklyDays(weeklyDays);
+    if (normalized.length === 0) return 'Weekly';
+    if (normalized.length === 7) return 'Every day';
+    const key = normalized.join(',');
+    if (key === '1,2,3,4,5') return 'Weekdays (Mon–Fri)';
+    if (key === '0,6') return 'Weekends (Sat–Sun)';
+    if (normalized.length === 1) return `Every ${WEEKDAY_FULL[normalized[0]]}`;
+    return `Every ${normalized.map(d => WEEKDAY_SHORT[d]).join(', ')}`;
+  }
+
+  function addDaysToDateKey(dateStr, days) {
+    const d = parseLocalDate(dateStr);
+    d.setDate(d.getDate() + days);
+    return formatDateKey(d);
+  }
+
+  function getNextOpenRecurringDate(task, fromDateStr = null, allowedDaysOverride = null) {
+    const startStr = fromDateStr || getTodayDateString();
+    const completedSet = new Set(Array.isArray(task.completedDates) ? task.completedDates : []);
+    const skippedSet = new Set(Array.isArray(task.skippedDates) ? task.skippedDates : []);
+
+    if (task.isDaily) {
+      const start = parseLocalDate(startStr);
+      for (let offset = 0; offset < 366; offset++) {
+        const candidate = new Date(start);
+        candidate.setDate(start.getDate() + offset);
+        const key = formatDateKey(candidate);
+        if (!completedSet.has(key) && !skippedSet.has(key)) {
+          return key;
+        }
+      }
+      return addDaysToDateKey(startStr, 1);
+    }
+
+    if (task.isWeekly) {
+      const days = normalizeWeeklyDays(allowedDaysOverride || task.weeklyDays);
+      if (days.length === 0) return startStr;
+      const start = parseLocalDate(startStr);
+      for (let offset = 0; offset < 366; offset++) {
+        const candidate = new Date(start);
+        candidate.setDate(start.getDate() + offset);
+        if (days.includes(candidate.getDay())) {
+          const key = formatDateKey(candidate);
+          if (!completedSet.has(key) && !skippedSet.has(key)) {
+            return key;
+          }
+        }
+      }
+      return getNextWeeklyDate(days, addDaysToDateKey(startStr, 1));
+    }
+
+    return startStr;
+  }
+
+  function getNextDeferredDate(task, currentTargetDate) {
+    const dayAfter = addDaysToDateKey(currentTargetDate, 1);
+    if (task.isDaily) return dayAfter;
+    if (task.isWeekly) return getNextWeeklyDate(task.weeklyDays, dayAfter);
+    return dayAfter;
+  }
+
   // --- Dynamic Urgency Calculation Engine ---
   function calculateTaskUrgency(task, targetDateStr = null, targetTimeStr = null) {
     const now = new Date();
@@ -361,8 +498,11 @@
 
     if (!dueDateStr) {
       if (task.isDaily) {
-        dueDateStr = state.selectedDate || getTodayDateString();
+        dueDateStr = getNextOpenRecurringDate(task, getTodayDateString());
         dueTimeStr = task.dailyTime || '23:59';
+      } else if (task.isWeekly) {
+        dueDateStr = getNextOpenRecurringDate(task, getTodayDateString());
+        dueTimeStr = task.weeklyTime || '23:59';
       } else if (task.schedules && task.schedules.length > 0) {
         const upcoming = task.schedules
           .filter(s => !s.completed)
@@ -488,6 +628,38 @@
     return streak;
   }
 
+  // --- Streak Calculator for Weekly Recurring Tasks ---
+  function calculateWeeklyStreak(task) {
+    const days = normalizeWeeklyDays(task.weeklyDays);
+    if (!task.isWeekly || days.length === 0 || !Array.isArray(task.completedDates) || task.completedDates.length === 0) {
+      return 0;
+    }
+
+    const completedSet = new Set(task.completedDates);
+    const todayStr = getTodayDateString();
+    const d = parseLocalDate(todayStr);
+
+    // If today is a scheduled day and not completed yet, start checking from yesterday
+    if (days.includes(d.getDay()) && !completedSet.has(todayStr)) {
+      d.setDate(d.getDate() - 1);
+    }
+
+    let streak = 0;
+    for (let i = 0; i < 366; i++) {
+      if (days.includes(d.getDay())) {
+        const key = formatDateKey(d);
+        if (completedSet.has(key)) {
+          streak++;
+        } else {
+          break;
+        }
+      }
+      d.setDate(d.getDate() - 1);
+    }
+
+    return streak;
+  }
+
   // --- Data Loading & Storage (Per-User Isolation) ---
   function loadData() {
     try {
@@ -495,10 +667,10 @@
       if (storedSettings) {
         const parsed = JSON.parse(storedSettings);
         state.soundEnabled = parsed.soundEnabled ?? true;
-        state.darkMode = parsed.darkMode ?? false;
-      } else {
-        state.darkMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       }
+      // Guarantee clean light mode
+      document.documentElement.classList.remove('dark');
+      document.documentElement.style.colorScheme = 'light';
 
       const storedAccounts = localStorage.getItem(STORAGE_ACCOUNTS_KEY);
       state.accounts = storedAccounts ? JSON.parse(storedAccounts) : [];
@@ -516,7 +688,6 @@
         state.tasks = [];
       }
     } catch (err) {
-      console.error('Storage load error:', err);
       state.tasks = [];
       state.accounts = [];
       state.currentUser = null;
@@ -543,13 +714,10 @@
       localStorage.setItem(
         STORAGE_SETTINGS_KEY,
         JSON.stringify({
-          soundEnabled: state.soundEnabled,
-          darkMode: state.darkMode
+          soundEnabled: state.soundEnabled
         })
       );
-    } catch (err) {
-      console.error('Storage save error:', err);
-    }
+    } catch (err) {}
   }
 
   // --- Toast Notifications ---
@@ -560,10 +728,10 @@
     const toast = document.createElement('div');
     const colorClass =
       type === 'success'
-        ? 'bg-emerald-600 text-white border-emerald-500'
+        ? 'bg-[#D9541E] text-[#F3EEE3] border-[#B84315]'
         : type === 'warning'
-        ? 'bg-amber-600 text-white border-amber-500'
-        : 'bg-slate-900 text-white border-slate-700';
+        ? 'bg-[#111111] text-[#F3EEE3] border-[#D9541E]'
+        : 'bg-[#111111] text-[#F3EEE3] border-[#2E2B27]';
 
     toast.className = `toast-item px-4 py-3 rounded-2xl shadow-2xl border text-xs font-semibold flex items-center gap-2.5 transition-all ${colorClass}`;
     toast.innerHTML = `
@@ -581,13 +749,449 @@
   }
 
   function escapeHtml(str) {
-    if (!str) return '';
-    return str
+    if (str === null || str === undefined) return '';
+    return String(str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#039;');
+  }
+
+  // --- Security Hardening Helpers (Hashing, Rate Limiting, Schema Sanitization) ---
+  const ALLOWED_CATEGORIES = new Set(['Work', 'Personal', 'Finance', 'Health', 'Study', 'Routine', 'General']);
+  const ALLOWED_PRIORITIES = new Set(['urgent', 'high', 'medium', 'low']);
+  const DATE_FORMAT_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const TIME_FORMAT_RE = /^\d{2}:\d{2}$/;
+  const STORAGE_AUTH_LIMIT_KEY = 'taskflow_auth_rate_limit_v1';
+  const AUTH_MAX_FAILS = 5;
+  const AUTH_LOCKOUT_MS = 30000;
+  const FORM_COOLDOWN_MS = 15000;
+  const formCooldownState = { support: 0, improve: 0 };
+
+  function sanitizeText(value, maxLen = 200) {
+    if (typeof value !== 'string') return '';
+    return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, maxLen);
+  }
+
+  function sanitizeDateArray(arr) {
+    if (!Array.isArray(arr)) return [];
+    return Array.from(new Set(arr.filter(d => typeof d === 'string' && DATE_FORMAT_RE.test(d)))).slice(-1000);
+  }
+
+  function sanitizeImportedTask(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const title = sanitizeText(raw.title, 160);
+    if (!title) return null;
+
+    const category = ALLOWED_CATEGORIES.has(raw.category) ? raw.category : 'General';
+    const priority = ALLOWED_PRIORITIES.has(raw.priority) ? raw.priority : 'medium';
+    const isDaily = !!raw.isDaily;
+    const isWeekly = !isDaily && !!raw.isWeekly;
+    const weeklyDays = isWeekly ? normalizeWeeklyDays(raw.weeklyDays) : [];
+    const dailyTime = typeof raw.dailyTime === 'string' && TIME_FORMAT_RE.test(raw.dailyTime) ? raw.dailyTime : '';
+    const weeklyTime = typeof raw.weeklyTime === 'string' && TIME_FORMAT_RE.test(raw.weeklyTime) ? raw.weeklyTime : '';
+    const dueDate = typeof raw.dueDate === 'string' && DATE_FORMAT_RE.test(raw.dueDate) ? raw.dueDate : getTodayDateString();
+    const dueTime = typeof raw.dueTime === 'string' && TIME_FORMAT_RE.test(raw.dueTime) ? raw.dueTime : '';
+
+    const schedules = Array.isArray(raw.schedules)
+      ? raw.schedules.slice(0, 100).map(s => {
+          if (!s || typeof s !== 'object') return null;
+          return {
+            id: sanitizeText(String(s.id || ('sch_' + Math.random().toString(36).slice(2, 8))), 64),
+            date: typeof s.date === 'string' && DATE_FORMAT_RE.test(s.date) ? s.date : getTodayDateString(),
+            time: typeof s.time === 'string' && TIME_FORMAT_RE.test(s.time) ? s.time : '',
+            completed: !!s.completed,
+            completedAt: typeof s.completedAt === 'string' ? s.completedAt.slice(0, 40) : null
+          };
+        }).filter(Boolean)
+      : [];
+
+    const subtasks = Array.isArray(raw.subtasks)
+      ? raw.subtasks.slice(0, 100).map(st => {
+          if (!st || typeof st !== 'object') return null;
+          const stTitle = sanitizeText(st.title, 200);
+          if (!stTitle) return null;
+          return {
+            id: sanitizeText(String(st.id || ('sub_' + Math.random().toString(36).slice(2, 8))), 64),
+            title: stTitle,
+            done: !!st.done
+          };
+        }).filter(Boolean)
+      : [];
+
+    return {
+      id: sanitizeText(String(raw.id || ('task_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))), 64),
+      title,
+      description: sanitizeText(raw.description || '', 1000),
+      category,
+      priority,
+      isDaily,
+      dailyTime,
+      isWeekly,
+      weeklyDays,
+      weeklyTime,
+      dueDate,
+      dueTime,
+      isFavorite: !!raw.isFavorite,
+      completedDates: sanitizeDateArray(raw.completedDates),
+      skippedDates: sanitizeDateArray(raw.skippedDates),
+      hiddenCompletedDates: sanitizeDateArray(raw.hiddenCompletedDates),
+      schedules,
+      subtasks,
+      completed: !!raw.completed,
+      completedAt: typeof raw.completedAt === 'string' ? raw.completedAt.slice(0, 40) : null,
+      createdAt: typeof raw.createdAt === 'string' ? raw.createdAt.slice(0, 40) : new Date().toISOString()
+    };
+  }
+
+  function bytesToHex(bytes) {
+    return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function hexToBytes(hex) {
+    const out = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < out.length; i++) {
+      out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+    }
+    return out;
+  }
+
+  function timingSafeEqualHex(a, b) {
+    if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) {
+      diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    }
+    return diff === 0;
+  }
+
+  function fallbackSaltedHash(password, saltHex) {
+    let h1 = 0xdeadbeef ^ saltHex.length;
+    let h2 = 0x41c6ce57 ^ saltHex.length;
+    const input = saltHex + ':' + password;
+    for (let round = 0; round < 5000; round++) {
+      for (let i = 0; i < input.length; i++) {
+        const ch = input.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    }
+    return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+  }
+
+  function generateSaltHex() {
+    const salt = new Uint8Array(16);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(salt);
+    } else {
+      for (let i = 0; i < salt.length; i++) salt[i] = Math.floor(Math.random() * 256);
+    }
+    return bytesToHex(salt);
+  }
+
+  async function hashPassword(password, saltHex = null) {
+    const salt = saltHex || generateSaltHex();
+    if (window.crypto && window.crypto.subtle) {
+      try {
+        const enc = new TextEncoder();
+        const keyMaterial = await window.crypto.subtle.importKey(
+          'raw',
+          enc.encode(password),
+          { name: 'PBKDF2' },
+          false,
+          ['deriveBits']
+        );
+        const derived = await window.crypto.subtle.deriveBits(
+          {
+            name: 'PBKDF2',
+            salt: hexToBytes(salt),
+            iterations: 100000,
+            hash: 'SHA-256'
+          },
+          keyMaterial,
+          256
+        );
+        return {
+          passwordHash: bytesToHex(new Uint8Array(derived)),
+          passwordSalt: salt,
+          hashAlgo: 'pbkdf2-sha256-100k'
+        };
+      } catch (e) {}
+    }
+    return {
+      passwordHash: fallbackSaltedHash(password, salt),
+      passwordSalt: salt,
+      hashAlgo: 'salted-iter-fallback'
+    };
+  }
+
+  async function verifyAccountPassword(account, password) {
+    if (account.passwordHash && account.passwordSalt) {
+      if (account.hashAlgo === 'pbkdf2-sha256-100k') {
+        const computed = await hashPassword(password, account.passwordSalt);
+        return timingSafeEqualHex(account.passwordHash, computed.passwordHash);
+      }
+      const computed = fallbackSaltedHash(password, account.passwordSalt);
+      return timingSafeEqualHex(account.passwordHash, computed);
+    }
+    // Legacy plaintext match (immediately migrates to salted hash on success)
+    if (typeof account.password === 'string' && timingSafeEqualHex(account.password, password)) {
+      const migrated = await hashPassword(password);
+      account.passwordHash = migrated.passwordHash;
+      account.passwordSalt = migrated.passwordSalt;
+      account.hashAlgo = migrated.hashAlgo;
+      delete account.password;
+      saveData();
+      return true;
+    }
+    return false;
+  }
+
+  function getAuthRateState() {
+    try {
+      const raw = JSON.parse(sessionStorage.getItem(STORAGE_AUTH_LIMIT_KEY) || '{}');
+      return {
+        fails: Number(raw.fails) || 0,
+        lockUntil: Number(raw.lockUntil) || 0
+      };
+    } catch (e) {
+      return { fails: 0, lockUntil: 0 };
+    }
+  }
+
+  function saveAuthRateState(data) {
+    try {
+      sessionStorage.setItem(STORAGE_AUTH_LIMIT_KEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+
+  function checkAuthRateLimit() {
+    const info = getAuthRateState();
+    const now = Date.now();
+    if (info.lockUntil > now) {
+      const secs = Math.ceil((info.lockUntil - now) / 1000);
+      showToast(`Too many attempts. Please wait ${secs}s before trying again.`, 'warning');
+      return false;
+    }
+    return true;
+  }
+
+  function recordAuthFailure() {
+    const info = getAuthRateState();
+    const fails = info.fails + 1;
+    if (fails >= AUTH_MAX_FAILS) {
+      saveAuthRateState({ fails: 0, lockUntil: Date.now() + AUTH_LOCKOUT_MS });
+      showToast('Too many failed attempts. Locked for 30 seconds.', 'warning');
+    } else {
+      saveAuthRateState({ fails, lockUntil: 0 });
+    }
+  }
+
+  function clearAuthRateLimit() {
+    try {
+      sessionStorage.removeItem(STORAGE_AUTH_LIMIT_KEY);
+    } catch (e) {}
+  }
+
+  function checkFormCooldown(formKey) {
+    const now = Date.now();
+    const last = formCooldownState[formKey] || 0;
+    if (now - last < FORM_COOLDOWN_MS) {
+      const secs = Math.ceil((FORM_COOLDOWN_MS - (now - last)) / 1000);
+      showToast(`Please wait ${secs}s before sending again.`, 'warning');
+      return false;
+    }
+    formCooldownState[formKey] = now;
+    return true;
+  }
+
+  // --- Micro-Interaction Motion Helpers ---
+  const prefersReducedMotion = () =>
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function moveSlidingPill(trackId, pillSelector, activeBtn, squashClass = 'is-gliding') {
+    const track = document.getElementById(trackId);
+    if (!track || !activeBtn) return;
+    const pill = track.querySelector(pillSelector);
+    if (!pill) return;
+
+    const applyPos = () => {
+      if (activeBtn.offsetWidth === 0) return;
+      track.classList.add('has-pill');
+      pill.style.opacity = '1';
+      pill.style.left = `${activeBtn.offsetLeft}px`;
+      pill.style.width = `${activeBtn.offsetWidth}px`;
+      if (!prefersReducedMotion()) {
+        pill.classList.remove(squashClass);
+        void pill.offsetWidth;
+        pill.classList.add(squashClass);
+        setTimeout(() => pill.classList.remove(squashClass), 260);
+      }
+    };
+
+    applyPos();
+    requestAnimationFrame(applyPos);
+  }
+
+  function bindMagneticButtons() {
+    if (prefersReducedMotion()) return;
+    if (window.matchMedia && window.matchMedia('(hover: none)').matches) return;
+
+    document.querySelectorAll('[data-magnetic]').forEach(btn => {
+      if (btn.dataset.magneticBound === '1') return;
+      btn.dataset.magneticBound = '1';
+      const label = btn.querySelector('.magnetic-label');
+
+      btn.addEventListener('pointermove', (e) => {
+        if (btn.disabled) return;
+        const rect = btn.getBoundingClientRect();
+        const relX = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+        const relY = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+        const clampedX = Math.max(-1, Math.min(1, relX));
+        const clampedY = Math.max(-1, Math.min(1, relY));
+        btn.style.transform = `translate(${clampedX * 4.5}px, ${clampedY * 3.5}px)`;
+        if (label) {
+          label.style.transform = `translate(${clampedX * 3.5}px, ${clampedY * 2.5}px)`;
+        }
+      });
+
+      btn.addEventListener('pointerleave', () => {
+        btn.style.transform = '';
+        if (label) label.style.transform = '';
+      });
+    });
+  }
+
+  function bindHoldToDelete(btn, onConfirm, holdMs = 680) {
+    if (!btn || btn.dataset.holdBound === '1') return;
+    btn.dataset.holdBound = '1';
+
+    let timer = null;
+    let fired = false;
+
+    const startHold = (e) => {
+      if (e.type === 'pointerdown' && e.button !== 0) return;
+      e.stopPropagation();
+      fired = false;
+      btn.classList.add('is-holding');
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        fired = true;
+        btn.classList.remove('is-holding');
+        onConfirm();
+      }, holdMs);
+    };
+
+    const cancelHold = (notifyShort = false) => {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      const wasHolding = btn.classList.contains('is-holding');
+      btn.classList.remove('is-holding');
+      if (notifyShort && wasHolding && !fired) {
+        showToast('Hold briefly to confirm delete.', 'info');
+      }
+    };
+
+    btn.addEventListener('pointerdown', startHold);
+    btn.addEventListener('pointerup', () => cancelHold(true));
+    btn.addEventListener('pointerleave', () => cancelHold(false));
+    btn.addEventListener('pointercancel', () => cancelHold(false));
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    btn.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) {
+        startHold(e);
+      }
+    });
+    btn.addEventListener('keyup', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        cancelHold(true);
+      }
+    });
+  }
+
+  function bindVelocityTilt(card) {
+    if (!card || prefersReducedMotion()) return;
+    let lastX = null;
+    let lastT = null;
+    let settleTimer = null;
+
+    card.classList.add('velocity-tilt-card');
+
+    card.addEventListener('pointermove', (e) => {
+      if (e.buttons === 0 && e.pointerType === 'mouse') {
+        const now = performance.now();
+        if (lastX !== null && lastT !== null && now - lastT > 8) {
+          const vx = (e.clientX - lastX) / (now - lastT);
+          const tiltZ = Math.max(-3.2, Math.min(3.2, vx * 1.4));
+          const tiltY = Math.max(-4.5, Math.min(4.5, vx * 2.2));
+          if (Math.abs(vx) > 0.12) {
+            card.classList.add('is-tilting');
+            card.style.transform = `perspective(900px) rotateZ(${tiltZ}deg) rotateY(${tiltY}deg)`;
+            clearTimeout(settleTimer);
+            settleTimer = setTimeout(() => {
+              card.classList.remove('is-tilting');
+              card.style.transform = '';
+            }, 95);
+          }
+        }
+        lastX = e.clientX;
+        lastT = now;
+      }
+    });
+
+    card.addEventListener('pointerleave', () => {
+      lastX = null;
+      lastT = null;
+      clearTimeout(settleTimer);
+      card.classList.remove('is-tilting');
+      card.style.transform = '';
+    });
+  }
+
+  function renderSkeletonHandoff(container, count = 3) {
+    if (!container) return;
+    const html = Array.from({ length: count }).map(() => `
+      <div class="task-skeleton-card" aria-hidden="true">
+        <div class="flex items-start gap-3.5">
+          <div class="skeleton-bar w-5 h-5 rounded-md flex-shrink-0"></div>
+          <div class="flex-1 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <div class="skeleton-bar h-4 w-24 rounded-full"></div>
+              <div class="skeleton-bar h-4 w-16 rounded-full"></div>
+            </div>
+            <div class="skeleton-bar h-4 w-2/3"></div>
+            <div class="skeleton-bar h-3 w-1/2"></div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    container.innerHTML = html;
+  }
+
+  function morphButtonStart(btn) {
+    if (!btn) return;
+    btn.disabled = true;
+    btn.classList.remove('is-complete');
+    btn.classList.add('is-progressing');
+  }
+
+  function morphButtonDone(btn, success = true) {
+    if (!btn) return;
+    if (success) {
+      btn.classList.add('is-complete');
+    }
+    setTimeout(() => {
+      btn.classList.remove('is-progressing', 'is-complete');
+      btn.disabled = false;
+    }, success ? 650 : 250);
   }
 
   // --- SPA Page Router ---
@@ -607,7 +1211,8 @@
       }
     });
 
-    // Update active nav links
+    // Update active nav links & drive Tab Pill Glide
+    let activeNavBtn = null;
     document.querySelectorAll('.nav-page-btn').forEach(btn => {
       const match =
         (btn.id === 'navLinkTasks' && pageName === 'tasks') ||
@@ -617,7 +1222,11 @@
         btn.dataset.page === pageName;
 
       btn.classList.toggle('active', match);
+      if (match && btn.closest('#mainNavTrack')) activeNavBtn = btn;
     });
+    if (activeNavBtn) {
+      moveSlidingPill('mainNavTrack', '.nav-glide-pill', activeNavBtn, 'is-gliding');
+    }
 
     if (pageName === 'tasks') {
       renderAll();
@@ -626,22 +1235,11 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // --- Upgraded Dark Mode Engine ---
+  // --- Light Theme & Header Controls ---
   function applyTheme() {
-    const sun = document.getElementById('iconSun');
-    const moon = document.getElementById('iconMoon');
-
-    if (state.darkMode) {
-      document.documentElement.classList.add('dark');
-      document.documentElement.style.colorScheme = 'dark';
-      sun?.classList.remove('hidden');
-      moon?.classList.add('hidden');
-    } else {
-      document.documentElement.classList.remove('dark');
-      document.documentElement.style.colorScheme = 'light';
-      sun?.classList.add('hidden');
-      moon?.classList.remove('hidden');
-    }
+    // Enforce crisp light mode
+    document.documentElement.classList.remove('dark');
+    document.documentElement.style.colorScheme = 'light';
 
     const soundOn = document.getElementById('iconSoundOn');
     const soundOff = document.getElementById('iconSoundOff');
@@ -715,11 +1313,28 @@
     }
 
     // Update view mode tabs
+    const todayStr = getTodayDateString();
+    const todayDow = getDayOfWeek(todayStr);
+
     document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-    if (state.activeTab === 'urgency') document.getElementById('tabUrgency')?.classList.add('active');
-    else if (state.activeTab === 'today') document.getElementById('tabToday')?.classList.add('active');
-    else if (state.activeTab === 'daily') document.getElementById('tabDailyRoutines')?.classList.add('active');
-    else if (state.activeTab === 'all') document.getElementById('tabAllTasks')?.classList.add('active');
+    let activeTabBtn = null;
+    if (state.activeTab === 'urgency') activeTabBtn = document.getElementById('tabUrgency');
+    else if (state.activeTab === 'today') activeTabBtn = document.getElementById('tabToday');
+    else if (state.activeTab === 'daily') activeTabBtn = document.getElementById('tabDailyRoutines');
+    else if (state.activeTab === 'weekly') activeTabBtn = document.getElementById('tabWeekly');
+    else if (state.activeTab === 'all') activeTabBtn = document.getElementById('tabAllTasks');
+    if (activeTabBtn) {
+      activeTabBtn.classList.add('active');
+      moveSlidingPill('viewTabsTrack', '.tab-glide-pill', activeTabBtn, 'is-gliding');
+    }
+
+    const weeklyFilterBar = document.getElementById('weeklyFilterBar');
+    if (weeklyFilterBar) {
+      weeklyFilterBar.classList.toggle('hidden', state.activeTab !== 'weekly');
+    }
+    document.querySelectorAll('.weekly-filter-pill').forEach(pill => {
+      pill.classList.toggle('active', pill.dataset.weeklyDay === String(state.selectedWeeklyDay));
+    });
 
     const pendingContainer = document.getElementById('pendingTasksContainer');
     const completedContainer = document.getElementById('completedTasksContainer');
@@ -740,7 +1355,6 @@
     let completedList = [];
     let overdueCount = 0;
     let dueTodayCount = 0;
-    const todayStr = getTodayDateString();
 
     state.tasks.forEach(task => {
       // 1. Search filter
@@ -759,27 +1373,100 @@
 
       // 3. Tab filter
       if (task.isDaily) {
-        const isDoneToday = Array.isArray(task.completedDates) && task.completedDates.includes(state.selectedDate);
-        const urgency = calculateTaskUrgency(task, state.selectedDate, task.dailyTime);
+        if (state.activeTab === 'weekly') return;
+        const completedArr = Array.isArray(task.completedDates) ? task.completedDates : [];
+        const skippedArr = Array.isArray(task.skippedDates) ? task.skippedDates : [];
+        const hiddenDoneArr = Array.isArray(task.hiddenCompletedDates) ? task.hiddenCompletedDates : [];
+        const isDoneToday = completedArr.includes(todayStr);
+        const isSkippedToday = skippedArr.includes(todayStr);
 
-        const item = {
-          task,
-          scheduleId: null,
-          targetDate: state.selectedDate,
-          targetTime: task.dailyTime || '',
-          isCompleted: isDoneToday,
-          urgency
-        };
+        if (isDoneToday && !hiddenDoneArr.includes(todayStr)) {
+          const doneUrgency = calculateTaskUrgency(task, todayStr, task.dailyTime);
+          completedList.push({
+            task,
+            scheduleId: null,
+            targetDate: todayStr,
+            targetTime: task.dailyTime || '',
+            isCompleted: true,
+            urgency: doneUrgency
+          });
+        }
 
-        if (isDoneToday) {
-          completedList.push(item);
-        } else {
-          pendingList.push(item);
+        if (!isDoneToday && !isSkippedToday) {
+          const urgency = calculateTaskUrgency(task, todayStr, task.dailyTime);
+          pendingList.push({
+            task,
+            scheduleId: null,
+            targetDate: todayStr,
+            targetTime: task.dailyTime || '',
+            isCompleted: false,
+            urgency
+          });
           if (urgency.urgencyLevel === 'overdue') overdueCount++;
-          if (item.targetDate === todayStr) dueTodayCount++;
+          dueTodayCount++;
+        }
+      } else if (task.isWeekly) {
+        if (state.activeTab === 'daily') return;
+        const weeklyDays = normalizeWeeklyDays(task.weeklyDays);
+        if (weeklyDays.length === 0) return;
+
+        const isDayFiltered = state.activeTab === 'weekly' && state.selectedWeeklyDay !== 'ALL';
+        const allowedDays = isDayFiltered ? [Number(state.selectedWeeklyDay)] : weeklyDays;
+        if (isDayFiltered && !weeklyDays.includes(Number(state.selectedWeeklyDay))) {
+          return;
+        }
+        if (state.activeTab === 'today' && !weeklyDays.includes(todayDow)) return;
+
+        const completedArr = Array.isArray(task.completedDates) ? task.completedDates : [];
+        const skippedArr = Array.isArray(task.skippedDates) ? task.skippedDates : [];
+        const hiddenDoneArr = Array.isArray(task.hiddenCompletedDates) ? task.hiddenCompletedDates : [];
+        const scheduledToday = allowedDays.includes(todayDow);
+        const isDoneToday = scheduledToday && completedArr.includes(todayStr);
+        const isSkippedToday = scheduledToday && skippedArr.includes(todayStr);
+
+        if (isDoneToday && !hiddenDoneArr.includes(todayStr)) {
+          const doneUrgency = calculateTaskUrgency(task, todayStr, task.weeklyTime);
+          completedList.push({
+            task,
+            scheduleId: null,
+            targetDate: todayStr,
+            targetTime: task.weeklyTime || '',
+            isCompleted: true,
+            urgency: doneUrgency
+          });
+        }
+
+        if (state.activeTab === 'today') {
+          if (!isDoneToday && !isSkippedToday) {
+            const urgency = calculateTaskUrgency(task, todayStr, task.weeklyTime);
+            pendingList.push({
+              task,
+              scheduleId: null,
+              targetDate: todayStr,
+              targetTime: task.weeklyTime || '',
+              isCompleted: false,
+              urgency
+            });
+            if (urgency.urgencyLevel === 'overdue') overdueCount++;
+            dueTodayCount++;
+          }
+        } else {
+          // Always queue next matching weekday (e.g. next Thursday, NOT Friday)
+          const nextOccDate = getNextOpenRecurringDate(task, todayStr, allowedDays);
+          const urgency = calculateTaskUrgency(task, nextOccDate, task.weeklyTime);
+          pendingList.push({
+            task,
+            scheduleId: null,
+            targetDate: nextOccDate,
+            targetTime: task.weeklyTime || '',
+            isCompleted: false,
+            urgency
+          });
+          if (urgency.urgencyLevel === 'overdue') overdueCount++;
+          if (nextOccDate === todayStr) dueTodayCount++;
         }
       } else if (task.schedules && task.schedules.length > 0) {
-        if (state.activeTab === 'daily') return;
+        if (state.activeTab === 'daily' || state.activeTab === 'weekly') return;
 
         task.schedules.forEach(sch => {
           if (state.activeTab === 'today' && sch.date !== todayStr) return;
@@ -803,7 +1490,7 @@
           }
         });
       } else {
-        if (state.activeTab === 'daily') return;
+        if (state.activeTab === 'daily' || state.activeTab === 'weekly') return;
         if (state.activeTab === 'today' && task.dueDate !== todayStr) return;
 
         const urgency = calculateTaskUrgency(task, task.dueDate, task.dueTime);
@@ -844,29 +1531,56 @@
     if (badgePending) badgePending.textContent = pendingList.length;
     if (badgeCompleted) badgeCompleted.textContent = completedList.length;
 
+    const weeklyFilterSummary = document.getElementById('weeklyFilterSummary');
+    if (weeklyFilterSummary && state.activeTab === 'weekly') {
+      const dayLabel = state.selectedWeeklyDay === 'ALL'
+        ? 'weekly'
+        : `on ${WEEKDAY_FULL[Number(state.selectedWeeklyDay)]}`;
+      weeklyFilterSummary.textContent = `${totalCount} task${totalCount === 1 ? '' : 's'} ${dayLabel}`;
+    }
+
     if (clearCompletedBtn) {
       clearCompletedBtn.classList.toggle('hidden', completedList.length === 0);
     }
 
-    // Render Cards
-    pendingContainer.innerHTML = '';
-    if (pendingList.length === 0) {
-      emptyPending.classList.remove('hidden');
-    } else {
-      emptyPending.classList.add('hidden');
-      pendingList.forEach(item => {
-        pendingContainer.appendChild(createTaskCard(item, false));
-      });
-    }
+    // Render Cards (with brief Skeleton Handoff on tab switch / login)
+    const doRenderCards = () => {
+      pendingContainer.innerHTML = '';
+      if (pendingList.length === 0) {
+        emptyPending.classList.remove('hidden');
+      } else {
+        emptyPending.classList.add('hidden');
+        pendingList.forEach((item, idx) => {
+          const card = createTaskCard(item, false);
+          card.classList.add('task-card-reveal');
+          card.style.animationDelay = `${Math.min(idx * 35, 210)}ms`;
+          pendingContainer.appendChild(card);
+        });
+      }
 
-    completedContainer.innerHTML = '';
-    if (completedList.length === 0) {
-      emptyCompleted.classList.remove('hidden');
+      completedContainer.innerHTML = '';
+      if (completedList.length === 0) {
+        emptyCompleted.classList.remove('hidden');
+      } else {
+        emptyCompleted.classList.add('hidden');
+        completedList.forEach((item, idx) => {
+          const card = createTaskCard(item, true);
+          card.classList.add('task-card-reveal');
+          card.style.animationDelay = `${Math.min(idx * 30, 180)}ms`;
+          completedContainer.appendChild(card);
+        });
+      }
+    };
+
+    if (state.needsSkeleton && !prefersReducedMotion()) {
+      state.needsSkeleton = false;
+      emptyPending.classList.add('hidden');
+      renderSkeletonHandoff(pendingContainer, Math.min(Math.max(pendingList.length, 2), 3));
+      clearTimeout(window.__tfSkeletonTimer);
+      window.__tfSkeletonTimer = setTimeout(doRenderCards, 180);
     } else {
-      emptyCompleted.classList.add('hidden');
-      completedList.forEach(item => {
-        completedContainer.appendChild(createTaskCard(item, true));
-      });
+      state.needsSkeleton = false;
+      doRenderCards();
     }
 
     completedContainer.classList.toggle('hidden', state.completedSectionCollapsed);
@@ -880,8 +1594,8 @@
     const { task, scheduleId, targetDate, targetTime, urgency } = item;
     const card = document.createElement('div');
 
-    card.className = `task-card bg-white dark:bg-[#131c31] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 shadow-sm transition-all ${
-      isCompleted ? 'opacity-70 bg-slate-50/50 dark:bg-slate-900/40' : urgency.borderClass
+    card.className = `task-card bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm transition-all ${
+      isCompleted ? 'opacity-70 bg-slate-50/50' : urgency.borderClass
     }`;
 
     const categoryIcons = {
@@ -899,15 +1613,25 @@
     const doneSub = subtasks.filter(s => s.done).length;
     const subPercent = totalSub === 0 ? 0 : Math.round((doneSub / totalSub) * 100);
     const streak = task.isDaily ? calculateStreak(task) : 0;
-    const isMultiSchedule = !task.isDaily && task.schedules && task.schedules.length > 1;
+    const weeklyStreak = task.isWeekly ? calculateWeeklyStreak(task) : 0;
+    const weeklyLabel = task.isWeekly ? formatWeeklyDaysLabel(task.weeklyDays) : '';
+    const isMultiSchedule = !task.isDaily && !task.isWeekly && task.schedules && task.schedules.length > 1;
 
     const badgeColor = {
-      overdue: 'bg-rose-100 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300 border-rose-200 dark:border-rose-900 pulse-overdue',
-      critical: 'bg-orange-100 text-orange-700 dark:bg-orange-950/80 dark:text-orange-300 border-orange-200 dark:border-orange-900',
-      high: 'bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300 border-amber-200 dark:border-amber-900',
-      medium: 'bg-blue-100 text-blue-700 dark:bg-blue-950/80 dark:text-blue-300 border-blue-200 dark:border-blue-900',
-      normal: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border-slate-200 dark:border-slate-700'
+      overdue: 'bg-rose-100 text-rose-700 border-rose-200 pulse-overdue',
+      critical: 'bg-orange-100 text-orange-700 border-orange-200',
+      high: 'bg-amber-100 text-amber-800 border-amber-200',
+      medium: 'bg-blue-100 text-blue-700 border-blue-200',
+      normal: 'bg-slate-100 text-slate-600 border-slate-200'
     }[urgency.urgencyLevel];
+
+    const safeCat = escapeHtml(task.category || 'General');
+    const safeUrgencyText = escapeHtml(urgency.urgencyBadgeText);
+    const safeTargetDateText = escapeHtml(formatDateFriendly(targetDate));
+    const safeTargetTimeText = escapeHtml(formatTime(targetTime));
+    const safeTaskIdAttr = escapeHtml(task.id).replace(/[^a-zA-Z0-9_-]/g, '');
+    const heartClipId = `heartClip_${safeTaskIdAttr}_${scheduleId ? escapeHtml(scheduleId).replace(/[^a-zA-Z0-9_-]/g, '') : (isCompleted ? 'd' : 'p')}`;
+    const isFav = !!task.isFavorite;
 
     card.innerHTML = `
       <div class="flex items-start gap-3.5">
@@ -922,89 +1646,122 @@
             <div class="flex flex-wrap items-center gap-1.5">
               ${!isCompleted ? `
                 <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${badgeColor}">
-                  ${urgency.urgencyBadgeText}
+                  ${safeUrgencyText}
                 </span>
               ` : `
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
                   ✓ Done
                 </span>
               `}
 
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                ${categoryIcons[task.category] || '✨'} ${task.category || 'General'}
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                ${categoryIcons[task.category] || '✨'} ${safeCat}
               </span>
 
               ${task.isDaily ? `
-                <span title="Repeats every day" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300 border border-violet-200 dark:border-violet-800">
+                <span title="Repeats every day" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 border border-violet-200">
                   🔁 Daily Routine
                 </span>
-                ${streak > 0 ? `<span title="${streak} day streak" class="text-[11px] font-extrabold px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300">🔥 ${streak}d</span>` : ''}
+                ${streak > 0 ? `<span title="${streak} day streak" class="text-[11px] font-extrabold px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-700">🔥 ${streak}d</span>` : ''}
+              ` : ''}
+
+              ${task.isWeekly ? `
+                <span title="Repeats ${escapeHtml(weeklyLabel)}" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200">
+                  📆 ${escapeHtml(weeklyLabel)}
+                </span>
+                ${weeklyStreak > 0 ? `<span title="${weeklyStreak} scheduled occurrence${weeklyStreak > 1 ? 's' : ''} in a row" class="text-[11px] font-extrabold px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-700">🔥 ${weeklyStreak}w</span>` : ''}
               ` : ''}
 
               ${isMultiSchedule ? `
-                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 border border-sky-200">
                   📅 ${task.schedules.length} dates scheduled
                 </span>
               ` : ''}
 
               ${targetTime || targetDate ? `
-                <span class="text-[11px] font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md flex items-center gap-1">
+                <span class="text-[11px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md flex items-center gap-1">
                   <span>⏰</span>
-                  <span>${formatDateFriendly(targetDate)} ${targetTime ? '@ ' + formatTime(targetTime) : ''}</span>
+                  <span>${safeTargetDateText} ${targetTime ? '@ ' + safeTargetTimeText : ''}</span>
                 </span>
               ` : ''}
             </div>
 
             <div class="flex items-center gap-1">
-              <button title="Edit Task" class="btn-card-edit p-1.5 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              ${!isCompleted && (task.isDaily || task.isWeekly) ? (() => {
+                const deferDate = getNextDeferredDate(task, targetDate);
+                const deferLabel = task.isWeekly
+                  ? `Next ${WEEKDAY_SHORT[getDayOfWeek(deferDate)]}`
+                  : (deferDate === getOffsetDateString(1) ? 'Tomorrow' : formatDateFriendly(deferDate));
+                return `
+                  <button type="button" data-defer-date="${escapeHtml(deferDate)}" title="Move to ${escapeHtml(formatDateFriendly(deferDate))}" class="btn-card-defer px-2 py-1 text-[11px] font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition whitespace-nowrap">
+                    → ${escapeHtml(deferLabel)}
+                  </button>
+                `;
+              })() : ''}
+              <button type="button" title="${isFav ? 'Remove from focus favorites' : 'Pin with Liquid Heart'}" aria-pressed="${isFav ? 'true' : 'false'}" class="liquid-heart-btn btn-card-heart p-1.5 text-slate-400 hover:text-[#D9541E] rounded-lg hover:bg-slate-100 ${isFav ? 'is-favorite' : ''}">
+                <svg class="liquid-heart-svg w-4 h-4" viewBox="0 0 24 24" fill="none">
+                  <defs>
+                    <clipPath id="${heartClipId}">
+                      <path d="M12 20.6l-1.45-1.32C5.4 14.62 2 11.53 2 7.75 2 4.66 4.42 2.25 7.5 2.25c1.74 0 3.41.81 4.5 2.09a5.98 5.98 0 014.5-2.09C19.58 2.25 22 4.66 22 7.75c0 3.78-3.4 6.87-8.55 11.54L12 20.6z"/>
+                    </clipPath>
+                  </defs>
+                  <g clip-path="url(#${heartClipId})">
+                    <rect class="liquid-heart-fill-rect" x="-8" y="${isFav ? '0' : '24'}" width="40" height="26" fill="#D9541E"/>
+                    <path class="liquid-heart-wave" d="M-12 ${isFav ? '2' : '25'} Q -6 ${isFav ? '0' : '23'}, 0 ${isFav ? '2' : '25'} T 12 ${isFav ? '2' : '25'} T 24 ${isFav ? '2' : '25'} T 36 ${isFav ? '2' : '25'} V 30 H -12 Z" fill="#D9541E"/>
+                  </g>
+                  <path stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M12 20.6l-1.45-1.32C5.4 14.62 2 11.53 2 7.75 2 4.66 4.42 2.25 7.5 2.25c1.74 0 3.41.81 4.5 2.09a5.98 5.98 0 014.5-2.09C19.58 2.25 22 4.66 22 7.75c0 3.78-3.4 6.87-8.55 11.54L12 20.6z"/>
+                </svg>
+              </button>
+              <button title="Edit Task" class="btn-card-edit p-1.5 text-slate-400 hover:text-blue-600 rounded-lg hover:bg-slate-100 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
               </button>
-              <button title="Delete Task" class="btn-card-delete p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <button type="button" title="Hold to delete task" aria-label="Hold to delete task" class="hold-delete-btn btn-card-delete p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-slate-100 border border-transparent transition">
+                <span class="hold-delete-fill" aria-hidden="true"></span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
               </button>
             </div>
           </div>
 
-          <h3 class="font-bold text-base mt-2 text-slate-900 dark:text-white leading-snug ${isCompleted ? 'completed-title' : ''}">
+          <h3 class="font-bold text-base mt-2 text-slate-900 leading-snug ${isCompleted ? 'completed-title' : ''}">
             ${escapeHtml(task.title)}
           </h3>
 
           ${task.description ? `
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed ${isCompleted ? 'line-through opacity-70' : ''}">
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed ${isCompleted ? 'line-through opacity-70' : ''}">
               ${escapeHtml(task.description)}
             </p>
           ` : ''}
 
-          <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+          <div class="mt-3 pt-3 border-t border-slate-100">
             <div class="flex items-center justify-between text-xs cursor-pointer trigger-subtask-toggle select-none">
-              <div class="flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
+              <div class="flex items-center gap-1.5 font-semibold text-slate-600">
                 <svg class="w-3.5 h-3.5 text-slate-400 transition-transform transform subtask-chevron ${totalSub > 0 ? 'rotate-90' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 <span>Subtasks (${doneSub}/${totalSub})</span>
               </div>
 
               ${totalSub > 0 ? `
                 <div class="flex items-center gap-2">
-                  <div class="w-24 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div class="w-24 h-1.5 bg-slate-200 rounded-full overflow-hidden">
                     <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: ${subPercent}%"></div>
                   </div>
-                  <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${subPercent}%</span>
+                  <span class="text-[11px] font-bold text-slate-500">${subPercent}%</span>
                 </div>
               ` : `
-                <span class="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline">+ Add step</span>
+                <span class="text-[11px] font-bold text-blue-600 hover:underline">+ Add step</span>
               `}
             </div>
 
             <div class="subtask-body mt-2.5 space-y-2 ${totalSub === 0 ? 'hidden' : ''}">
               <div class="space-y-1.5">
                 ${subtasks.map(st => `
-                  <div class="flex items-center justify-between gap-2 p-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/60 group/item text-xs">
+                  <div class="flex items-center justify-between gap-2 p-1.5 rounded-lg hover:bg-slate-50 group/item text-xs">
                     <label class="flex items-center gap-2 flex-1 min-w-0 cursor-pointer">
-                      <input type="checkbox" data-subtask-id="${st.id}" ${st.done ? 'checked' : ''} class="subtask-checkbox w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 accent-emerald-600 cursor-pointer">
-                      <span class="${st.done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-300'} break-words">
+                      <input type="checkbox" data-subtask-id="${escapeHtml(st.id)}" ${st.done ? 'checked' : ''} class="subtask-checkbox w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 accent-emerald-600 cursor-pointer">
+                      <span class="${st.done ? 'line-through text-slate-400' : 'text-slate-700'} break-words">
                         ${escapeHtml(st.title)}
                       </span>
                     </label>
-                    <button data-subtask-id="${st.id}" title="Remove subtask" class="btn-remove-subtask opacity-0 group-hover/item:opacity-100 text-slate-400 hover:text-rose-500 p-1 transition">
+                    <button data-subtask-id="${escapeHtml(st.id)}" title="Remove subtask" class="btn-remove-subtask opacity-0 group-hover/item:opacity-100 text-slate-400 hover:text-rose-500 p-1 transition">
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                   </div>
@@ -1012,8 +1769,8 @@
               </div>
 
               <div class="flex items-center gap-1.5 pt-1">
-                <input type="text" placeholder="Add next subtask step..." class="inline-subtask-text flex-1 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500">
-                <button class="btn-inline-add-subtask px-3 py-1.5 text-xs font-bold bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900 rounded-lg transition">
+                <input type="text" maxlength="200" placeholder="Add next subtask step..." class="inline-subtask-text flex-1 text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                <button class="btn-inline-add-subtask px-3 py-1.5 text-xs font-bold bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition">
                   Add
                 </button>
               </div>
@@ -1023,9 +1780,14 @@
       </div>
     `;
 
-    // Event listeners
+    // Event listeners (with squash-pop checkbox, liquid heart, hold-delete, velocity tilt)
     card.querySelector('.card-main-checkbox').addEventListener('change', (e) => {
-      handleToggleTask(task.id, scheduleId, targetDate, e.target.checked, e);
+      const box = e.target;
+      if (box.checked) {
+        box.classList.add('just-checked');
+        setTimeout(() => box.classList.remove('just-checked'), 360);
+      }
+      handleToggleTask(task.id, scheduleId, targetDate, box.checked, e);
     });
 
     const triggerToggle = card.querySelector('.trigger-subtask-toggle');
@@ -1068,22 +1830,127 @@
       }
     });
 
+    const deferBtn = card.querySelector('.btn-card-defer');
+    if (deferBtn) {
+      deferBtn.addEventListener('click', () => {
+        handleDeferRecurringTask(task.id, targetDate);
+      });
+    }
+
+    const heartBtn = card.querySelector('.btn-card-heart');
+    if (heartBtn) {
+      heartBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleToggleFavorite(task.id, heartBtn);
+      });
+    }
+
     card.querySelector('.btn-card-edit').addEventListener('click', () => {
       openTaskModal(task);
     });
 
-    card.querySelector('.btn-card-delete').addEventListener('click', () => {
-      if (confirm(`Delete task "${task.title}"?`)) {
-        handleDeleteTask(task.id);
-      }
-    });
+    bindHoldToDelete(card.querySelector('.btn-card-delete'), () => {
+      handleDeleteTask(task.id);
+    }, 680);
+
+    bindVelocityTilt(card);
 
     return card;
   }
 
-  function handleToggleTask(taskId, scheduleId, targetDate, isDone, event) {
+  function handleToggleFavorite(taskId, btnEl) {
+    if (!state.currentUser) return;
     const task = state.tasks.find(t => t.id === taskId);
     if (!task) return;
+    task.isFavorite = !task.isFavorite;
+    const rect = btnEl?.querySelector('.liquid-heart-fill-rect');
+    const wave = btnEl?.querySelector('.liquid-heart-wave');
+    if (btnEl) {
+      btnEl.classList.toggle('is-favorite', task.isFavorite);
+      btnEl.setAttribute('aria-pressed', task.isFavorite ? 'true' : 'false');
+      btnEl.classList.remove('just-sloshed');
+      void btnEl.offsetWidth;
+      btnEl.classList.add('just-sloshed');
+      if (rect) rect.setAttribute('y', task.isFavorite ? '0' : '24');
+      if (wave) {
+        wave.setAttribute(
+          'd',
+          task.isFavorite
+            ? 'M-12 2 Q -6 0, 0 2 T 12 2 T 24 2 T 36 2 V 30 H -12 Z'
+            : 'M-12 25 Q -6 23, 0 25 T 12 25 T 24 25 T 36 25 V 30 H -12 Z'
+        );
+      }
+      setTimeout(() => btnEl.classList.remove('just-sloshed'), 740);
+    }
+    if (task.isFavorite) soundSynth.playSubtask();
+    saveData();
+  }
+
+  function handleDeferRecurringTask(taskId, currentTargetDate) {
+    if (!state.currentUser) return;
+    const task = state.tasks.find(t => t.id === taskId);
+    if (!task || (!task.isDaily && !task.isWeekly)) return;
+
+    if (!Array.isArray(task.skippedDates)) task.skippedDates = [];
+    if (!task.skippedDates.includes(currentTargetDate)) {
+      task.skippedDates.push(currentTargetDate);
+    }
+
+    const nextDate = getNextOpenRecurringDate(task, getTodayDateString());
+    task.dueDate = nextDate;
+
+    soundSynth.playSubtask();
+    saveData();
+    renderAll();
+    showToast(
+      task.isDaily
+        ? `Skipped today for "${task.title}". It will return ${formatDateFriendly(nextDate)}.`
+        : `Moved "${task.title}" to ${formatDateFriendly(nextDate)}.`,
+      'info'
+    );
+  }
+
+  function handleToggleTask(taskId, scheduleId, targetDate, isDone, event) {
+    if (!state.currentUser) return;
+    const task = state.tasks.find(t => t.id === taskId);
+    if (!task) return;
+
+    if (task.isDaily || task.isWeekly) {
+      if (!Array.isArray(task.completedDates)) task.completedDates = [];
+      if (!Array.isArray(task.hiddenCompletedDates)) task.hiddenCompletedDates = [];
+      if (isDone) {
+        if (!task.completedDates.includes(targetDate)) task.completedDates.push(targetDate);
+        task.hiddenCompletedDates = task.hiddenCompletedDates.filter(d => d !== targetDate);
+        if (Array.isArray(task.skippedDates)) {
+          task.skippedDates = task.skippedDates.filter(d => d !== targetDate);
+        }
+        const nextDate = getNextOpenRecurringDate(task, getTodayDateString());
+        task.dueDate = nextDate;
+
+        soundSynth.playComplete();
+        const rect = event?.target?.getBoundingClientRect();
+        const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+        const y = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+        particleCelebration.burst(x, y);
+        showToast(
+          task.isDaily
+            ? `Completed "${task.title}"! Returns ${formatDateFriendly(nextDate)}.`
+            : `Completed "${task.title}"! Next scheduled for ${formatDateFriendly(nextDate)}.`,
+          'success'
+        );
+      } else {
+        task.completedDates = task.completedDates.filter(d => d !== targetDate);
+        task.hiddenCompletedDates = task.hiddenCompletedDates.filter(d => d !== targetDate);
+        task.dueDate = getNextOpenRecurringDate(task, getTodayDateString());
+
+        soundSynth.playUncheck();
+        showToast(`Moved "${task.title}" back to Pending.`, 'info');
+      }
+
+      saveData();
+      renderAll();
+      return;
+    }
 
     if (isDone) {
       soundSynth.playComplete();
@@ -1097,14 +1964,7 @@
       showToast(`Moved "${task.title}" back to Pending.`, 'info');
     }
 
-    if (task.isDaily) {
-      if (!Array.isArray(task.completedDates)) task.completedDates = [];
-      if (isDone) {
-        if (!task.completedDates.includes(targetDate)) task.completedDates.push(targetDate);
-      } else {
-        task.completedDates = task.completedDates.filter(d => d !== targetDate);
-      }
-    } else if (scheduleId && task.schedules) {
+    if (scheduleId && task.schedules) {
       const sch = task.schedules.find(s => s.id === scheduleId);
       if (sch) {
         sch.completed = isDone;
@@ -1120,6 +1980,7 @@
   }
 
   function handleToggleSubtask(taskId, subId, isDone) {
+    if (!state.currentUser) return;
     const task = state.tasks.find(t => t.id === taskId);
     if (!task || !task.subtasks) return;
     const st = task.subtasks.find(s => s.id === subId);
@@ -1132,6 +1993,7 @@
   }
 
   function handleDeleteSubtask(taskId, subId) {
+    if (!state.currentUser) return;
     const task = state.tasks.find(t => t.id === taskId);
     if (!task || !task.subtasks) return;
     task.subtasks = task.subtasks.filter(s => s.id !== subId);
@@ -1140,12 +2002,15 @@
   }
 
   function handleInlineAddSubtask(taskId, title) {
+    if (!state.currentUser) return;
+    const cleanTitle = sanitizeText(title, 200);
+    if (!cleanTitle) return;
     const task = state.tasks.find(t => t.id === taskId);
     if (!task) return;
     if (!task.subtasks) task.subtasks = [];
     task.subtasks.push({
       id: 'sub_' + Date.now() + Math.random().toString(36).substring(2, 6),
-      title: title,
+      title: cleanTitle,
       done: false
     });
     saveData();
@@ -1154,6 +2019,7 @@
   }
 
   function handleDeleteTask(taskId) {
+    if (!state.currentUser) return;
     state.tasks = state.tasks.filter(t => t.id !== taskId);
     saveData();
     renderAll();
@@ -1161,58 +2027,65 @@
   }
 
   // --- PAGE 2: HOW TO IMPROVE TASKFLOW (SIMPLE SUGGESTION BAR) ---
-  function handleSubmitSuggestionSimple() {
+  async function handleSubmitSuggestionSimple() {
     const suggestionInput = document.getElementById('inputUserSuggestion');
     const formCard = document.getElementById('cardSuggestionForm');
     const thankYouCard = document.getElementById('cardSuggestionThankYou');
+    const submitBtn = document.getElementById('btnSubmitSuggestionSimple');
 
-    const suggestion = suggestionInput ? suggestionInput.value.trim() : '';
+    const suggestion = sanitizeText(suggestionInput ? suggestionInput.value : '', 2000);
     if (!suggestion) {
       showToast('Please write your ideas or suggestions before sending.', 'warning');
       suggestionInput?.focus();
       return;
     }
+    if (!checkFormCooldown('improve')) return;
 
-    // 1. Save suggestion locally as backup
+    const userEmail = state.currentUser ? state.currentUser.email : 'Guest';
+
+    // Save suggestion locally
     try {
       const stored = JSON.parse(localStorage.getItem(STORAGE_SUGGESTIONS_KEY) || '[]');
       stored.unshift({
         suggestion,
-        user: state.currentUser ? state.currentUser.email : 'Guest',
+        user: userEmail,
         createdAt: new Date().toISOString()
       });
-      localStorage.setItem(STORAGE_SUGGESTIONS_KEY, JSON.stringify(stored));
-    } catch (e) {
-      console.warn('Could not save suggestion', e);
-    }
+      localStorage.setItem(STORAGE_SUGGESTIONS_KEY, JSON.stringify(stored.slice(0, 100)));
+    } catch (e) {}
 
-    // 2. Dispatch real email directly to harshjha.hj2008@gmail.com via FormSubmit AJAX
-    const userSender = state.currentUser ? state.currentUser.email : 'Guest User';
-    fetch('https://formsubmit.co/ajax/harshjha.hj2008@gmail.com', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      },
-      body: JSON.stringify({
-        _subject: 'TaskFlow: New Improvement Idea / Suggestion',
-        suggestion: suggestion,
-        submittedBy: userSender,
-        timestamp: new Date().toLocaleString()
-      })
-    }).then(res => {
-      console.log('Suggestion emailed to harshjha.hj2008@gmail.com', res);
-    }).catch(err => {
-      console.warn('Email dispatch warning:', err);
-    });
+    // Button-to-progress morph animation while dispatching
+    morphButtonStart(submitBtn);
+    try {
+      await fetch('https://formsubmit.co/ajax/harshjhahjh2008@gmail.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          name: 'TaskFlow Idea Submission',
+          email: userEmail !== 'Guest' ? userEmail : 'suggestion@taskflow.local',
+          _subject: `[TaskFlow Suggestion] ${suggestion.slice(0, 40)}...`,
+          'Idea / Suggestion': suggestion,
+          'Submitted By': userEmail,
+          'Date': new Date().toLocaleString(),
+          _template: 'table',
+          _captcha: 'false'
+        })
+      });
+    } catch (e) {}
+    morphButtonDone(submitBtn, true);
 
-    // Show "Thank you for the suggestion"
-    formCard?.classList.add('hidden');
-    thankYouCard?.classList.remove('hidden');
-    if (suggestionInput) suggestionInput.value = '';
+    // Show only "Thank you for the suggestion"
+    setTimeout(() => {
+      formCard?.classList.add('hidden');
+      thankYouCard?.classList.remove('hidden');
+      if (suggestionInput) suggestionInput.value = '';
+    }, 320);
 
     soundSynth.playComplete();
-    showToast('Suggestion sent! An email notification has been dispatched.', 'success');
+    showToast('Thank you for the suggestion!', 'success');
   }
 
   function handleWriteAnotherSuggestion() {
@@ -1226,22 +2099,23 @@
   }
 
   // --- PAGE 3: SUPPORT & HELP (WHAT IS YOUR PROBLEM?) ---
-  function handleSendSupportProblem() {
+  async function handleSendSupportProblem() {
     const problemInput = document.getElementById('textareaSupportProblem');
-    const senderEmailInput = document.getElementById('inputSenderEmail');
     const banner = document.getElementById('supportSuccessBanner');
+    const sendBtn = document.getElementById('btnSendSupportProblem');
 
-    const problem = problemInput ? problemInput.value.trim() : '';
+    const problem = sanitizeText(problemInput ? problemInput.value : '', 4000);
     if (!problem) {
       showToast('Please describe what problem you are facing before sending.', 'warning');
       problemInput?.focus();
       return;
     }
+    if (!checkFormCooldown('support')) return;
 
-    const senderEmail = senderEmailInput?.value.trim() || (state.currentUser ? state.currentUser.email : 'Not provided');
-    const targetEmail = 'harshjha.hj2008@gmail.com';
+    const senderEmail = state.currentUser ? state.currentUser.email : 'Support User';
+    const targetEmail = 'harshjhahjh2008@gmail.com';
 
-    // 1. Record problem locally as backup
+    // Record problem locally as backup
     try {
       const stored = JSON.parse(localStorage.getItem(STORAGE_PROBLEMS_KEY) || '[]');
       stored.unshift({
@@ -1249,36 +2123,104 @@
         senderEmail,
         createdAt: new Date().toISOString()
       });
-      localStorage.setItem(STORAGE_PROBLEMS_KEY, JSON.stringify(stored));
-    } catch (e) {
-      console.warn('Could not save problem record', e);
+      localStorage.setItem(STORAGE_PROBLEMS_KEY, JSON.stringify(stored.slice(0, 100)));
+    } catch (e) {}
+
+    // Button-to-progress morph animation
+    morphButtonStart(sendBtn);
+
+    let sentDirectly = false;
+
+    // Send directly to harshjhahjh2008@gmail.com via FormSubmit AJAX API
+    try {
+      const response = await fetch(`https://formsubmit.co/ajax/${targetEmail}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          name: 'TaskFlow Problem Report',
+          email: senderEmail !== 'Support User' ? senderEmail : 'user@taskflow.local',
+          _subject: `[TaskFlow Problem Report] ${problem.slice(0, 45)}...`,
+          'What is your problem?': problem,
+          'Reported By': senderEmail,
+          'Timestamp': new Date().toLocaleString(),
+          'App': 'TaskFlow Productivity Platform',
+          _template: 'table',
+          _captcha: 'false'
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success === 'true' || data.success === true || response.status === 200) {
+          sentDirectly = true;
+        }
+      }
+    } catch (fetchErr) {}
+
+    // Finish button-to-progress morph cleanly
+    morphButtonDone(sendBtn, sentDirectly);
+
+    // Prepare Gmail Web direct fallback link
+    const gmailSubject = encodeURIComponent('TaskFlow Problem Report');
+    const gmailBody = encodeURIComponent(
+      `TaskFlow Problem Report\n` +
+      `=========================================\n\n` +
+      `What is your problem?\n${problem}\n\n` +
+      `=========================================\n` +
+      `Sender Contact: ${senderEmail}\n` +
+      `Timestamp: ${new Date().toLocaleString()}\n` +
+      `Platform: TaskFlow Executive Productivity\n`
+    );
+    const gmailWebUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${targetEmail}&su=${gmailSubject}&body=${gmailBody}`;
+    const mailtoUrl = `mailto:${targetEmail}?subject=${gmailSubject}&body=${gmailBody}`;
+
+    if (banner) {
+      banner.classList.remove('hidden');
+      if (sentDirectly) {
+        banner.className = 'p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 animate-flow-in flex flex-col gap-2';
+        banner.innerHTML = `
+          <div class="flex items-center gap-2 font-bold text-sm">
+            <span>✅</span>
+            <span>Problem report delivered to <strong>${targetEmail}</strong>!</span>
+          </div>
+          <p class="text-[11px] text-emerald-700">
+            Thank you! Your issue was sent automatically to our email backend.
+            <em>(First-time note: Check your inbox or spam for a one-time activation confirmation from FormSubmit if you don't see it immediately).</em>
+          </p>
+          <div class="pt-1 flex items-center gap-2">
+            <a href="${gmailWebUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] shadow-sm transition">
+              <span>View / Send in Gmail Web ↗</span>
+            </a>
+          </div>
+        `;
+      } else {
+        banner.className = 'p-4 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-900 animate-flow-in flex flex-col gap-2';
+        banner.innerHTML = `
+          <div class="flex items-center gap-2 font-bold text-sm">
+            <span>📬</span>
+            <span>Ready to deliver to <strong>${targetEmail}</strong></span>
+          </div>
+          <p class="text-[11px] text-blue-700">
+            Click below to open directly in Gmail Web or your email client:
+          </p>
+          <div class="pt-1 flex flex-wrap items-center gap-2">
+            <a href="${gmailWebUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition">
+              <span>Open in Gmail Web ↗</span>
+            </a>
+            <a href="${mailtoUrl}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs transition">
+              <span>Open in Desktop Email App</span>
+            </a>
+          </div>
+        `;
+      }
     }
 
-    // 2. Dispatch real email directly to harshjha.hj2008@gmail.com via FormSubmit AJAX
-    fetch('https://formsubmit.co/ajax/harshjha.hj2008@gmail.com', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      },
-      body: JSON.stringify({
-        _subject: 'TaskFlow: New Support & Help Problem Report',
-        problemDescription: problem,
-        senderContactEmail: senderEmail,
-        timestamp: new Date().toLocaleString()
-      })
-    }).then(res => {
-      console.log('Support problem emailed to harshjha.hj2008@gmail.com', res);
-    }).catch(err => {
-      console.warn('Support email dispatch warning:', err);
-    });
-
-    // Show confirmation banner
-    if (banner) banner.classList.remove('hidden');
     if (problemInput) problemInput.value = '';
-
     soundSynth.playComplete();
-    showToast('Problem report sent! Email dispatched to harshjha.hj2008@gmail.com', 'success');
+    showToast(sentDirectly ? 'Problem report sent to harshjhahjh2008@gmail.com!' : 'Report prepared for harshjhahjh2008@gmail.com', 'success');
   }
 
   // --- MODAL: TASK CREATION & EDITING ---
@@ -1296,9 +2238,8 @@
     const descField = document.getElementById('modalDescInput');
     const catField = document.getElementById('modalCategorySelect');
     const prioField = document.getElementById('modalPrioritySelect');
-    const dailyCheck = document.getElementById('modalDailyCheckbox');
-    const dailyTimeSection = document.getElementById('modalDailyTimeSection');
     const dailyTimeInput = document.getElementById('modalDailyTimeInput');
+    const weeklyTimeInput = document.getElementById('modalWeeklyTimeInput');
 
     state.editingTaskId = taskToEdit ? taskToEdit.id : null;
     taskIdField.value = state.editingTaskId || '';
@@ -1309,9 +2250,11 @@
       descField.value = taskToEdit.description || '';
       catField.value = taskToEdit.category || 'Work';
       prioField.value = taskToEdit.priority || 'medium';
-      dailyCheck.checked = !!taskToEdit.isDaily;
-      dailyTimeInput.value = taskToEdit.dailyTime || '';
-      dailyTimeSection.classList.toggle('hidden', !taskToEdit.isDaily);
+
+      state.modalRepeatMode = taskToEdit.isWeekly ? 'weekly' : taskToEdit.isDaily ? 'daily' : 'none';
+      state.modalWeeklyDays = normalizeWeeklyDays(taskToEdit.weeklyDays);
+      if (dailyTimeInput) dailyTimeInput.value = taskToEdit.dailyTime || '';
+      if (weeklyTimeInput) weeklyTimeInput.value = taskToEdit.weeklyTime || '';
 
       state.modalSubtasks = (taskToEdit.subtasks || []).map(s => ({ ...s }));
 
@@ -1331,8 +2274,10 @@
       heading.textContent = 'Create New Task';
       document.getElementById('taskModalForm').reset();
       taskIdField.value = '';
-      dailyCheck.checked = false;
-      dailyTimeSection.classList.add('hidden');
+      state.modalRepeatMode = 'none';
+      state.modalWeeklyDays = [];
+      if (dailyTimeInput) dailyTimeInput.value = '';
+      if (weeklyTimeInput) weeklyTimeInput.value = '';
       state.modalSubtasks = [];
       state.modalSchedules = [
         {
@@ -1344,6 +2289,7 @@
       ];
     }
 
+    updateModalRepeatUI();
     renderModalSubtasks();
     renderModalSchedules();
     modal.classList.remove('hidden');
@@ -1353,8 +2299,53 @@
   function closeTaskModal() {
     document.getElementById('taskModal').classList.add('hidden');
     state.editingTaskId = null;
+    state.modalRepeatMode = 'none';
+    state.modalWeeklyDays = [];
     state.modalSubtasks = [];
     state.modalSchedules = [];
+  }
+
+  function updateModalRepeatUI() {
+    const mode = state.modalRepeatMode || 'none';
+    let activeRepeatBtn = null;
+    document.querySelectorAll('.repeat-mode-btn').forEach(btn => {
+      const isMatch = btn.dataset.repeat === mode;
+      btn.classList.toggle('active', isMatch);
+      if (isMatch) activeRepeatBtn = btn;
+    });
+    if (activeRepeatBtn) {
+      moveSlidingPill('repeatModeTrack', '.repeat-sliding-knob', activeRepeatBtn, 'is-squashing');
+    }
+
+    document.getElementById('modalDailyTimeSection')?.classList.toggle('hidden', mode !== 'daily');
+    document.getElementById('modalWeeklySection')?.classList.toggle('hidden', mode !== 'weekly');
+
+    renderModalWeeklyDays();
+    renderModalSchedules();
+  }
+
+  function renderModalWeeklyDays() {
+    const selected = new Set(normalizeWeeklyDays(state.modalWeeklyDays));
+    document.querySelectorAll('.weekly-day-btn').forEach(btn => {
+      const dayNum = Number(btn.dataset.day);
+      btn.classList.toggle('active', selected.has(dayNum));
+    });
+    updateModalWeeklySummary();
+  }
+
+  function updateModalWeeklySummary() {
+    const summaryEl = document.getElementById('modalWeeklySummary');
+    if (!summaryEl) return;
+    const days = normalizeWeeklyDays(state.modalWeeklyDays);
+    if (days.length === 0) {
+      summaryEl.textContent = 'Select one or more days of the week.';
+      return;
+    }
+    const timeVal = document.getElementById('modalWeeklyTimeInput')?.value || '';
+    const label = formatWeeklyDaysLabel(days);
+    const nextDate = getNextWeeklyDate(days, getTodayDateString());
+    const timePart = timeVal ? ` at ${formatTime(timeVal)}` : '';
+    summaryEl.textContent = `Repeats ${label.toLowerCase()}${timePart} · Next: ${formatDateFriendly(nextDate)}`;
   }
 
   function renderModalSubtasks() {
@@ -1372,9 +2363,9 @@
 
     state.modalSubtasks.forEach((st, idx) => {
       const row = document.createElement('div');
-      row.className = 'flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 text-xs';
+      row.className = 'flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/60 text-xs';
       row.innerHTML = `
-        <span class="flex-1 text-slate-700 dark:text-slate-300 break-words font-medium">${escapeHtml(st.title)}</span>
+        <span class="flex-1 text-slate-700 break-words font-medium">${escapeHtml(st.title)}</span>
         <button type="button" class="text-slate-400 hover:text-rose-500 p-1">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
@@ -1390,9 +2381,8 @@
   function renderModalSchedules() {
     const container = document.getElementById('modalScheduleList');
     const section = document.getElementById('modalScheduleSection');
-    const isDaily = document.getElementById('modalDailyCheckbox').checked;
 
-    if (isDaily) {
+    if (state.modalRepeatMode === 'daily' || state.modalRepeatMode === 'weekly') {
       section.classList.add('hidden');
       return;
     } else {
@@ -1403,15 +2393,15 @@
 
     state.modalSchedules.forEach((sch, index) => {
       const row = document.createElement('div');
-      row.className = 'flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/60 text-xs';
+      row.className = 'flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs';
       row.innerHTML = `
         <div class="flex-1">
           <label class="block text-[10px] font-bold text-slate-400 mb-0.5">Date</label>
-          <input type="date" value="${sch.date}" class="modal-sch-date w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-800 dark:text-slate-200 font-medium">
+          <input type="date" value="${escapeHtml(sch.date)}" class="modal-sch-date w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 font-medium">
         </div>
         <div class="w-32">
           <label class="block text-[10px] font-bold text-slate-400 mb-0.5">Custom Time</label>
-          <input type="time" value="${sch.time || ''}" class="modal-sch-time w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-800 dark:text-slate-200 font-medium">
+          <input type="time" value="${escapeHtml(sch.time || '')}" class="modal-sch-time w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 font-medium">
         </div>
         ${state.modalSchedules.length > 1 ? `
           <button type="button" title="Remove this date" class="modal-sch-remove self-end mb-1 p-1 text-slate-400 hover:text-rose-500">
@@ -1441,21 +2431,37 @@
 
   function handleSaveTask(e) {
     e.preventDefault();
+    if (!state.currentUser) return;
 
-    const title = document.getElementById('modalTitleInput').value.trim();
+    const title = sanitizeText(document.getElementById('modalTitleInput').value, 160);
     if (!title) return;
 
-    const description = document.getElementById('modalDescInput').value.trim();
-    const category = document.getElementById('modalCategorySelect').value;
-    const priority = document.getElementById('modalPrioritySelect').value;
-    const isDaily = document.getElementById('modalDailyCheckbox').checked;
-    const dailyTime = document.getElementById('modalDailyTimeInput').value || '';
+    const description = sanitizeText(document.getElementById('modalDescInput').value, 1000);
+    const rawCat = document.getElementById('modalCategorySelect').value;
+    const category = ALLOWED_CATEGORIES.has(rawCat) ? rawCat : 'General';
+    const rawPrio = document.getElementById('modalPrioritySelect').value;
+    const priority = ALLOWED_PRIORITIES.has(rawPrio) ? rawPrio : 'medium';
+    const isDaily = state.modalRepeatMode === 'daily';
+    const isWeekly = state.modalRepeatMode === 'weekly';
+    const dailyTime = isDaily ? (document.getElementById('modalDailyTimeInput')?.value || '') : '';
+    const weeklyDays = isWeekly ? normalizeWeeklyDays(state.modalWeeklyDays) : [];
+    const weeklyTime = isWeekly ? (document.getElementById('modalWeeklyTimeInput')?.value || '') : '';
+
+    if (isWeekly && weeklyDays.length === 0) {
+      showToast('Please select at least one day of the week.', 'warning');
+      return;
+    }
 
     let schedules = [];
-    let primaryDueDate = state.selectedDate || getTodayDateString();
+    let primaryDueDate = getTodayDateString();
     let primaryDueTime = '';
 
-    if (!isDaily) {
+    if (isDaily) {
+      primaryDueTime = dailyTime;
+    } else if (isWeekly) {
+      primaryDueDate = getNextWeeklyDate(weeklyDays, getTodayDateString());
+      primaryDueTime = weeklyTime;
+    } else {
       schedules = state.modalSchedules.map(sch => ({
         id: sch.id || 'sch_' + Date.now() + Math.random().toString(36).substring(2, 6),
         date: sch.date || state.selectedDate || getTodayDateString(),
@@ -1478,8 +2484,6 @@
 
       primaryDueDate = schedules[0].date;
       primaryDueTime = schedules[0].time;
-    } else {
-      primaryDueTime = dailyTime;
     }
 
     if (state.editingTaskId) {
@@ -1493,8 +2497,14 @@
           priority,
           isDaily,
           dailyTime,
+          isWeekly,
+          weeklyDays,
+          weeklyTime,
           dueDate: primaryDueDate,
           dueTime: primaryDueTime,
+          completedDates: Array.isArray(state.tasks[idx].completedDates) ? state.tasks[idx].completedDates : [],
+          skippedDates: Array.isArray(state.tasks[idx].skippedDates) ? state.tasks[idx].skippedDates : [],
+          hiddenCompletedDates: Array.isArray(state.tasks[idx].hiddenCompletedDates) ? state.tasks[idx].hiddenCompletedDates : [],
           schedules,
           subtasks: state.modalSubtasks
         };
@@ -1509,9 +2519,14 @@
         priority,
         isDaily,
         dailyTime,
+        isWeekly,
+        weeklyDays,
+        weeklyTime,
         dueDate: primaryDueDate,
         dueTime: primaryDueTime,
         completedDates: [],
+        skippedDates: [],
+        hiddenCompletedDates: [],
         schedules,
         subtasks: state.modalSubtasks,
         completed: false,
@@ -1519,7 +2534,10 @@
         createdAt: new Date().toISOString()
       };
       state.tasks.unshift(newTask);
-      showToast(`Created "${title}"`, 'success');
+      showToast(
+        isWeekly ? `Created "${title}" (${formatWeeklyDaysLabel(weeklyDays)})` : `Created "${title}"`,
+        'success'
+      );
     }
 
     saveData();
@@ -1537,18 +2555,18 @@
     const formSignIn = document.getElementById('gateFormSignIn');
 
     if (mode === 'signin') {
-      tabSignIn?.classList.add('bg-white', 'dark:bg-slate-800', 'text-blue-600', 'dark:text-blue-400', 'shadow-sm');
-      tabSignIn?.classList.remove('text-slate-600', 'dark:text-slate-400');
-      tabSignUp?.classList.remove('bg-white', 'dark:bg-slate-800', 'text-blue-600', 'dark:text-blue-400', 'shadow-sm');
-      tabSignUp?.classList.add('text-slate-600', 'dark:text-slate-400');
+      tabSignIn?.classList.add('bg-white', 'text-blue-600', 'shadow-sm');
+      tabSignIn?.classList.remove('text-slate-600');
+      tabSignUp?.classList.remove('bg-white', 'text-blue-600', 'shadow-sm');
+      tabSignUp?.classList.add('text-slate-600');
 
       formSignIn?.classList.remove('hidden');
       formSignUp?.classList.add('hidden');
     } else {
-      tabSignUp?.classList.add('bg-white', 'dark:bg-slate-800', 'text-blue-600', 'dark:text-blue-400', 'shadow-sm');
-      tabSignUp?.classList.remove('text-slate-600', 'dark:text-slate-400');
-      tabSignIn?.classList.remove('bg-white', 'dark:bg-slate-800', 'text-blue-600', 'dark:text-blue-400', 'shadow-sm');
-      tabSignIn?.classList.add('text-slate-600', 'dark:text-slate-400');
+      tabSignUp?.classList.add('bg-white', 'text-blue-600', 'shadow-sm');
+      tabSignUp?.classList.remove('text-slate-600');
+      tabSignIn?.classList.remove('bg-white', 'text-blue-600', 'shadow-sm');
+      tabSignIn?.classList.add('text-slate-600');
 
       formSignUp?.classList.remove('hidden');
       formSignIn?.classList.add('hidden');
@@ -1563,18 +2581,18 @@
     const formSignUp = document.getElementById('formSignUp');
 
     if (mode === 'signup') {
-      tabSignUp?.classList.add('bg-white', 'dark:bg-slate-900', 'text-blue-600', 'dark:text-blue-400', 'shadow-sm');
-      tabSignUp?.classList.remove('text-slate-600', 'dark:text-slate-400');
-      tabSignIn?.classList.remove('bg-white', 'dark:bg-slate-900', 'text-blue-600', 'dark:text-blue-400', 'shadow-sm');
-      tabSignIn?.classList.add('text-slate-600', 'dark:text-slate-400');
+      tabSignUp?.classList.add('bg-white', 'text-blue-600', 'shadow-sm');
+      tabSignUp?.classList.remove('text-slate-600');
+      tabSignIn?.classList.remove('bg-white', 'text-blue-600', 'shadow-sm');
+      tabSignIn?.classList.add('text-slate-600');
 
       formSignUp?.classList.remove('hidden');
       formSignIn?.classList.add('hidden');
     } else {
-      tabSignIn?.classList.add('bg-white', 'dark:bg-slate-900', 'text-blue-600', 'dark:text-blue-400', 'shadow-sm');
-      tabSignIn?.classList.remove('text-slate-600', 'dark:text-slate-400');
-      tabSignUp?.classList.remove('bg-white', 'dark:bg-slate-900', 'text-blue-600', 'dark:text-blue-400', 'shadow-sm');
-      tabSignUp?.classList.add('text-slate-600', 'dark:text-slate-400');
+      tabSignIn?.classList.add('bg-white', 'text-blue-600', 'shadow-sm');
+      tabSignIn?.classList.remove('text-slate-600');
+      tabSignUp?.classList.remove('bg-white', 'text-blue-600', 'shadow-sm');
+      tabSignUp?.classList.add('text-slate-600');
 
       formSignIn?.classList.remove('hidden');
       formSignUp?.classList.add('hidden');
@@ -1621,20 +2639,21 @@
     document.getElementById('loginModal')?.classList.add('hidden');
   }
 
-  function executeSignUp(email, password, confirmPassword, rememberMe = true) {
+  async function executeSignUp(email, password, confirmPassword, rememberMe = false) {
+    if (!checkAuthRateLimit()) return;
     if (!email || !password || !confirmPassword) {
       showToast('Please fill in all registration fields.', 'warning');
       return;
     }
 
-    const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/i;
-    if (!gmailRegex.test(email)) {
-      showToast('Please enter a valid @gmail.com address. Fake or non-Gmail addresses are not accepted.', 'warning');
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (email.length > 254 || !emailRegex.test(email)) {
+      showToast('Please enter a valid email address.', 'warning');
       return;
     }
 
-    if (password.length < 6) {
-      showToast('Password must be at least 6 characters long.', 'warning');
+    if (password.length < 6 || password.length > 128) {
+      showToast('Password must be between 6 and 128 characters.', 'warning');
       return;
     }
 
@@ -1646,7 +2665,7 @@
     const normalizedEmail = email.toLowerCase();
     const existing = state.accounts.find(a => a.email.toLowerCase() === normalizedEmail);
     if (existing) {
-      showToast('An account with this email already exists. Please log in directly.', 'info');
+      showToast('An account with this email already exists. Please log in.', 'warning');
       setGateAuthMode('signin');
       setAuthMode('signin');
       const gateLoginEmail = document.getElementById('gateInputLoginEmail');
@@ -1656,74 +2675,97 @@
       return;
     }
 
+    const hashed = await hashPassword(password);
     const newAccount = {
       email: normalizedEmail,
-      password,
+      passwordHash: hashed.passwordHash,
+      passwordSalt: hashed.passwordSalt,
+      hashAlgo: hashed.hashAlgo,
       createdAt: new Date().toISOString()
     };
 
     state.accounts.push(newAccount);
     state.currentUser = { email: newAccount.email, createdAt: newAccount.createdAt };
+    clearAuthRateLimit();
 
-    // Always persist session permanently so user stays logged in across restarts
-    localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(state.currentUser));
+    // Remember Me session handling
+    if (rememberMe) {
+      localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(state.currentUser));
+      sessionStorage.removeItem(STORAGE_SESSION_KEY);
+    } else {
+      sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(state.currentUser));
+      localStorage.removeItem(STORAGE_SESSION_KEY);
+    }
 
-    // Load tasks for this new user
+    // Load tasks for this new user (empty initial task list)
     const userEmailKey = 'taskflow_tasks_' + normalizedEmail;
-    const existingTasks = localStorage.getItem(userEmailKey);
-    state.tasks = existingTasks ? JSON.parse(existingTasks) : [];
+    try {
+      const existingTasks = localStorage.getItem(userEmailKey);
+      state.tasks = existingTasks ? JSON.parse(existingTasks) : [];
+    } catch (e) {
+      state.tasks = [];
+    }
 
+    state.needsSkeleton = true;
     saveData();
     closeLoginModal();
     updateAuthUI();
     renderAll();
-    particleCelebration.trigger();
+    particleCelebration.burst();
     soundSynth.playComplete();
-    showToast(`Account created & logged in! Welcome, ${normalizedEmail}`, 'success');
+    showToast(`Account created! Welcome, ${normalizedEmail}`, 'success');
   }
 
-  function executeSignIn(email, password, rememberMe = true) {
+  async function executeSignIn(email, password, rememberMe = false) {
+    if (!checkAuthRateLimit()) return;
     if (!email || !password) {
-      showToast('Please enter both your Gmail and password.', 'warning');
-      return;
-    }
-
-    const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/i;
-    if (!gmailRegex.test(email)) {
-      showToast('Please enter a valid @gmail.com address.', 'warning');
+      showToast('Please enter both email and password.', 'warning');
       return;
     }
 
     const normalizedEmail = email.toLowerCase();
     const account = state.accounts.find(a => a.email.toLowerCase() === normalizedEmail);
     if (!account) {
-      showToast('No account found with this email. Please click Sign Up to create your account.', 'warning');
-      setGateAuthMode('signup');
-      setAuthMode('signup');
+      recordAuthFailure();
+      showToast('Invalid email or password.', 'warning');
       return;
     }
 
-    if (account.password !== password) {
-      showToast('Incorrect password. Please try again.', 'warning');
+    const valid = await verifyAccountPassword(account, password);
+    if (!valid) {
+      recordAuthFailure();
+      showToast('Invalid email or password.', 'warning');
       return;
     }
 
+    clearAuthRateLimit();
     state.currentUser = { email: account.email, createdAt: account.createdAt };
 
-    // Always persist session permanently so user stays logged in
-    localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(state.currentUser));
+    // Remember Me session handling
+    if (rememberMe) {
+      localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(state.currentUser));
+      sessionStorage.removeItem(STORAGE_SESSION_KEY);
+    } else {
+      sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(state.currentUser));
+      localStorage.removeItem(STORAGE_SESSION_KEY);
+    }
 
     // Load this specific user's tasks
     const userEmailKey = 'taskflow_tasks_' + normalizedEmail;
-    const existingTasks = localStorage.getItem(userEmailKey);
-    state.tasks = existingTasks ? JSON.parse(existingTasks) : [];
+    try {
+      const existingTasks = localStorage.getItem(userEmailKey);
+      state.tasks = existingTasks ? JSON.parse(existingTasks) : [];
+    } catch (e) {
+      state.tasks = [];
+    }
 
+    state.needsSkeleton = true;
     saveData();
     closeLoginModal();
     updateAuthUI();
     renderAll();
     soundSynth.playComplete();
-    showToast(`Welcome back, ${account.email}! You are securely logged in.`, 'success');
+    showToast(`Welcome back, ${account.email}!` + (rememberMe ? ' (Remembered)' : ''), 'success');
   }
 
   function executeSignOut() {
@@ -1765,13 +2807,6 @@
       });
     });
 
-    // 3. Theme Toggle (Upgraded Dark Mode)
-    document.getElementById('btnToggleTheme')?.addEventListener('click', () => {
-      state.darkMode = !state.darkMode;
-      applyTheme();
-      saveData();
-      showToast(state.darkMode ? 'Switched to Obsidian Dark Mode 🌙' : 'Switched to Light Mode ☀️', 'info');
-    });
 
     // 4. Sound Toggle
     document.getElementById('btnToggleSound')?.addEventListener('click', () => {
@@ -1786,15 +2821,18 @@
       }
     });
 
-    // 5. Data Menu Dropdown
+    // 5. Origin-Aware Data Menu Dropdown
     const dataBtn = document.getElementById('btnDataMenu');
     const dataMenu = document.getElementById('dataMenuDropdown');
     dataBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
-      dataMenu?.classList.toggle('hidden');
+      dataMenu?.classList.toggle('is-open');
     });
     window.addEventListener('click', () => {
-      dataMenu?.classList.add('hidden');
+      dataMenu?.classList.remove('is-open');
+    });
+    dataMenu?.addEventListener('click', (e) => {
+      e.stopPropagation();
     });
 
     // Export JSON
@@ -1814,30 +2852,39 @@
       showToast('Tasks backup downloaded!', 'success');
     });
 
-    // Import JSON
+    // Import JSON (strictly validated & sanitized against XSS / prototype pollution)
     document.getElementById('inputImportJson')?.addEventListener('change', (e) => {
       if (!state.currentUser) {
         showToast('Please create an account or log in first to import tasks.', 'warning');
         openLoginModal();
+        e.target.value = '';
         return;
       }
       const file = e.target.files[0];
       if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('Backup file is too large (max 5 MB).', 'warning');
+        e.target.value = '';
+        return;
+      }
       const reader = new FileReader();
       reader.onload = (evt) => {
         try {
           const parsed = JSON.parse(evt.target.result);
           if (Array.isArray(parsed)) {
-            state.tasks = parsed;
+            const sanitized = parsed.slice(0, 2000).map(sanitizeImportedTask).filter(Boolean);
+            state.tasks = sanitized;
+            state.needsSkeleton = true;
             saveData();
             renderAll();
-            showToast('Backup restored successfully!', 'success');
+            showToast(`Restored ${sanitized.length} validated task(s)!`, 'success');
           } else {
             showToast('Invalid backup file format.', 'warning');
           }
         } catch (err) {
           showToast('Failed to parse JSON file.', 'warning');
         }
+        e.target.value = '';
       };
       reader.readAsText(file);
     });
@@ -1857,20 +2904,19 @@
       }
     });
 
-    // Delete All Tasks
-    document.getElementById('btnClearAll')?.addEventListener('click', () => {
+    // Delete All Tasks (Hold-to-Confirm)
+    bindHoldToDelete(document.getElementById('btnClearAll'), () => {
       if (!state.currentUser) {
         showToast('Please create an account or log in first.', 'warning');
         openLoginModal();
         return;
       }
-      if (confirm('Delete ALL tasks?')) {
-        state.tasks = [];
-        saveData();
-        renderAll();
-        showToast('All tasks cleared.', 'info');
-      }
-    });
+      state.tasks = [];
+      saveData();
+      renderAll();
+      dataMenu?.classList.remove('is-open');
+      showToast('All tasks cleared.', 'info');
+    }, 850);
 
     // 6. On-Page Auth Gate (Welcome Screen) Events
     document.getElementById('gateTabBtnSignUp')?.addEventListener('click', () => setGateAuthMode('signup'));
@@ -1922,27 +2968,58 @@
 
     document.getElementById('btnLogoutSession')?.addEventListener('click', executeSignOut);
 
-    // 7. Task View Tabs
+    // 7. Task View Tabs (triggers Skeleton Handoff + Sliding Pill Glide)
     document.getElementById('tabUrgency')?.addEventListener('click', () => {
       state.activeTab = 'urgency';
+      state.needsSkeleton = true;
       renderAll();
     });
     document.getElementById('tabToday')?.addEventListener('click', () => {
       state.activeTab = 'today';
       state.selectedDate = getTodayDateString();
+      state.needsSkeleton = true;
       renderAll();
     });
     document.getElementById('tabDailyRoutines')?.addEventListener('click', () => {
       state.activeTab = 'daily';
+      state.needsSkeleton = true;
       renderAll();
+    });
+    document.getElementById('tabWeekly')?.addEventListener('click', () => {
+      state.activeTab = 'weekly';
+      state.needsSkeleton = true;
+      renderAll();
+    });
+    document.querySelectorAll('.weekly-filter-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        state.selectedWeeklyDay = pill.dataset.weeklyDay || 'ALL';
+        state.needsSkeleton = true;
+        renderAll();
+      });
     });
     document.getElementById('tabAllTasks')?.addEventListener('click', () => {
       state.activeTab = 'all';
+      state.needsSkeleton = true;
       renderAll();
     });
 
-    // 8. Search & Filters
-    document.getElementById('searchInput')?.addEventListener('input', (e) => {
+    // 8. Expanding Search & Filters
+    const searchWrap = document.getElementById('searchExpandWrap');
+    const searchBtn = document.getElementById('btnSearchExpand');
+    const searchInput = document.getElementById('searchInput');
+    searchBtn?.addEventListener('click', () => {
+      searchWrap?.classList.add('is-expanded');
+      searchInput?.focus();
+    });
+    searchInput?.addEventListener('focus', () => {
+      searchWrap?.classList.add('is-expanded');
+    });
+    searchInput?.addEventListener('blur', () => {
+      if (!searchInput.value.trim()) {
+        searchWrap?.classList.remove('is-expanded');
+      }
+    });
+    searchInput?.addEventListener('input', (e) => {
       state.searchQuery = e.target.value.trim();
       renderAll();
     });
@@ -1978,10 +3055,46 @@
     document.getElementById('btnCancelModal')?.addEventListener('click', closeTaskModal);
     document.getElementById('taskModalForm')?.addEventListener('submit', handleSaveTask);
 
-    document.getElementById('modalDailyCheckbox')?.addEventListener('change', (e) => {
-      document.getElementById('modalDailyTimeSection')?.classList.toggle('hidden', !e.target.checked);
-      renderModalSchedules();
+    // Repeat schedule mode selector (Dates / Daily / Weekly)
+    document.querySelectorAll('.repeat-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextMode = btn.dataset.repeat || 'none';
+        state.modalRepeatMode = nextMode;
+        if (nextMode === 'weekly' && state.modalWeeklyDays.length === 0) {
+          state.modalWeeklyDays = [new Date().getDay()];
+        }
+        updateModalRepeatUI();
+      });
     });
+
+    // Weekly day toggle buttons
+    document.querySelectorAll('.weekly-day-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const dayNum = Number(btn.dataset.day);
+        if (state.modalWeeklyDays.includes(dayNum)) {
+          state.modalWeeklyDays = state.modalWeeklyDays.filter(d => d !== dayNum);
+        } else {
+          state.modalWeeklyDays = normalizeWeeklyDays([...state.modalWeeklyDays, dayNum]);
+        }
+        renderModalWeeklyDays();
+      });
+    });
+
+    // Weekly quick presets
+    document.getElementById('btnWeeklyPresetWeekdays')?.addEventListener('click', () => {
+      state.modalWeeklyDays = [1, 2, 3, 4, 5];
+      renderModalWeeklyDays();
+    });
+    document.getElementById('btnWeeklyPresetWeekend')?.addEventListener('click', () => {
+      state.modalWeeklyDays = [0, 6];
+      renderModalWeeklyDays();
+    });
+    document.getElementById('btnWeeklyPresetClear')?.addEventListener('click', () => {
+      state.modalWeeklyDays = [];
+      renderModalWeeklyDays();
+    });
+    document.getElementById('modalWeeklyTimeInput')?.addEventListener('input', updateModalWeeklySummary);
+    document.getElementById('modalWeeklyTimeInput')?.addEventListener('change', updateModalWeeklySummary);
 
     document.getElementById('btnAddScheduleRow')?.addEventListener('click', () => {
       state.modalSchedules.push({
@@ -2023,10 +3136,15 @@
     });
 
     document.getElementById('btnClearCompleted')?.addEventListener('click', () => {
+      if (!state.currentUser) return;
       if (confirm('Clear completed tasks?')) {
+        const todayStr = getTodayDateString();
         state.tasks = state.tasks.filter(t => {
-          if (t.isDaily && Array.isArray(t.completedDates)) {
-            t.completedDates = t.completedDates.filter(d => d !== state.selectedDate);
+          if (t.isDaily || t.isWeekly) {
+            if (Array.isArray(t.completedDates) && t.completedDates.includes(todayStr)) {
+              if (!Array.isArray(t.hiddenCompletedDates)) t.hiddenCompletedDates = [];
+              if (!t.hiddenCompletedDates.includes(todayStr)) t.hiddenCompletedDates.push(todayStr);
+            }
             return true;
           }
           if (t.schedules && t.schedules.length > 0) {
@@ -2045,196 +3163,59 @@
     document.getElementById('btnSubmitSuggestionSimple')?.addEventListener('click', handleSubmitSuggestionSimple);
     document.getElementById('btnWriteAnotherSuggestion')?.addEventListener('click', handleWriteAnotherSuggestion);
 
-    // 12. Support & Help (Send Problem to harshjha.hj2008@gmail.com)
+    // 12. Support & Help (Send Problem to harshjhahjh2008@gmail.com)
     document.getElementById('btnSendSupportProblem')?.addEventListener('click', handleSendSupportProblem);
-
-    // 13. Notifications Center Events
-    const btnNotif = document.getElementById('btnNotificationBell');
-    const notifDropdown = document.getElementById('notificationDropdown');
-    btnNotif?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      notifDropdown?.classList.toggle('hidden');
-      checkDeadlinesAndDailyWork(false);
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!notifDropdown?.contains(e.target) && e.target !== btnNotif) {
-        notifDropdown?.classList.add('hidden');
-      }
-    });
-
-    document.getElementById('btnEnableDesktopNotifs')?.addEventListener('click', async () => {
-      if ('Notification' in window) {
-        const perm = await Notification.requestPermission();
-        if (perm === 'granted') {
-          showToast('Desktop notifications enabled!', 'success');
-          checkDeadlinesAndDailyWork(true);
-        } else {
-          showToast('Notification permission was denied in your browser settings.', 'warning');
-        }
-      }
-    });
   }
 
-  // --- DEADLINE & DAILY WORK NOTIFICATION ENGINE ---
-  let notifiedAlertsCache = {};
+  // --- Intro Logo Reveal Splash Controller (Slower Inwards-to-Outwards Iris) ---
+  function initSplashReveal() {
+    const splash = document.getElementById('appSplashScreen');
+    if (!splash) return;
 
-  function checkDeadlinesAndDailyWork(triggerAlerts = false) {
-    if (!state.tasks || state.tasks.length === 0) {
-      updateNotificationUI([]);
-      return;
-    }
+    let dismissed = false;
+    const dismissSplash = () => {
+      if (dismissed) return;
+      dismissed = true;
+      splash.classList.add('splash-hide');
+      setTimeout(() => {
+        splash.remove();
+      }, 950);
+    };
 
-    const todayStr = getTodayDateString();
-    const today = new Date(todayStr + 'T00:00:00');
-    const alerts = [];
+    const reducedMotion = prefersReducedMotion();
+    const delayMs = reducedMotion ? 250 : 2550;
+    const timer = setTimeout(dismissSplash, delayMs);
 
-    state.tasks.forEach(task => {
-      // 1. Daily routine tasks not completed today
-      if (task.isDaily) {
-        const isDoneToday = Array.isArray(task.completedDates) && task.completedDates.includes(todayStr);
-        if (!isDoneToday) {
-          alerts.push({
-            id: `daily_${task.id}_${todayStr}`,
-            type: 'daily',
-            title: task.title,
-            message: 'Daily routine not yet completed today!',
-            urgency: 'high',
-            badge: 'Daily'
-          });
-        }
-      } else if (!task.completed) {
-        // 2. Deadline tasks (1 or 2 days remaining, or overdue)
-        const dueStr = task.dueDate || (task.schedules && task.schedules[0] ? task.schedules[0].date : null);
-        if (dueStr) {
-          const dueDate = new Date(dueStr + 'T00:00:00');
-          const diffTime = dueDate.getTime() - today.getTime();
-          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-          if (diffDays < 0) {
-            alerts.push({
-              id: `overdue_${task.id}_${dueStr}`,
-              type: 'overdue',
-              title: task.title,
-              message: `Overdue by ${Math.abs(diffDays)} day${Math.abs(diffDays) > 1 ? 's' : ''}!`,
-              urgency: 'urgent',
-              badge: 'Overdue'
-            });
-          } else if (diffDays === 0) {
-            alerts.push({
-              id: `due_today_${task.id}_${dueStr}`,
-              type: 'today',
-              title: task.title,
-              message: 'Deadline is TODAY!',
-              urgency: 'urgent',
-              badge: 'Due Today'
-            });
-          } else if (diffDays === 1) {
-            alerts.push({
-              id: `due_1_${task.id}_${dueStr}`,
-              type: 'soon',
-              title: task.title,
-              message: 'Deadline is tomorrow (1 day remaining)!',
-              urgency: 'high',
-              badge: '1 Day Left'
-            });
-          } else if (diffDays === 2) {
-            alerts.push({
-              id: `due_2_${task.id}_${dueStr}`,
-              type: 'upcoming',
-              title: task.title,
-              message: 'Deadline in 2 days.',
-              urgency: 'medium',
-              badge: '2 Days Left'
-            });
-          }
-        }
-      }
+    splash.addEventListener('click', () => {
+      clearTimeout(timer);
+      dismissSplash();
     });
-
-    updateNotificationUI(alerts);
-
-    // If triggerAlerts is requested, fire notification + sound for newly detected items
-    if (triggerAlerts && alerts.length > 0) {
-      alerts.forEach(alertItem => {
-        if (!notifiedAlertsCache[alertItem.id]) {
-          notifiedAlertsCache[alertItem.id] = true;
-          soundSynth.playAlert();
-          showToast(`${alertItem.badge}: ${alertItem.title} - ${alertItem.message}`, alertItem.urgency === 'urgent' ? 'warning' : 'info');
-
-          if ("Notification" in window && Notification.permission === "granted") {
-            try {
-              new Notification(`TaskFlow Alert: ${alertItem.title}`, {
-                body: alertItem.message,
-                icon: "🔔"
-              });
-            } catch (e) {
-              console.warn(e);
-            }
-          }
-        }
-      });
-    }
-  }
-
-  function updateNotificationUI(alerts) {
-    const badge = document.getElementById('notifBadge');
-    const list = document.getElementById('notificationList');
-
-    if (badge) {
-      if (alerts.length > 0) {
-        badge.textContent = alerts.length > 9 ? '9+' : alerts.length;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !dismissed) {
+        clearTimeout(timer);
+        dismissSplash();
       }
-    }
-
-    if (list) {
-      if (alerts.length === 0) {
-        list.innerHTML = `
-          <div class="py-6 text-center text-slate-400 dark:text-slate-500">
-            <span class="text-2xl block mb-1">🎉</span>
-            <span>All caught up! No upcoming deadlines or pending daily routines.</span>
-          </div>
-        `;
-      } else {
-        list.innerHTML = alerts.map(a => {
-          let colorClass = 'text-blue-500 bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800';
-          if (a.urgency === 'urgent') {
-            colorClass = 'text-red-500 bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800';
-          } else if (a.urgency === 'high') {
-            colorClass = 'text-amber-500 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800';
-          }
-          return `
-            <div class="p-2.5 rounded-xl border ${colorClass} flex items-start gap-2.5 animate-flow-in">
-              <span class="text-sm mt-0.5">🔔</span>
-              <div class="flex-1">
-                <div class="font-bold flex items-center justify-between">
-                  <span class="truncate max-w-[160px]">${a.title}</span>
-                  <span class="text-[9px] px-1.5 py-0.5 rounded-full border border-current font-extrabold uppercase">${a.badge}</span>
-                </div>
-                <div class="text-[11px] opacity-85 mt-0.5">${a.message}</div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-    }
+    }, { once: true });
   }
 
   // --- Bootstrap Initialization ---
   function init() {
+    initSplashReveal();
     loadData();
     particleCelebration.init();
     setupEvents();
+    bindMagneticButtons();
     applyTheme();
     updateAuthUI();
     navigateToPage('tasks');
 
-    // Run deadline & daily work notification check on startup and every 60s
-    setTimeout(() => checkDeadlinesAndDailyWork(true), 1500);
-    setInterval(() => checkDeadlinesAndDailyWork(true), 60000);
+    // Keep sliding pills aligned on window resize
+    window.addEventListener('resize', () => {
+      const activeNav = document.querySelector('#mainNavTrack .nav-page-btn.active');
+      if (activeNav) moveSlidingPill('mainNavTrack', '.nav-glide-pill', activeNav, 'is-gliding');
+      const activeTab = document.querySelector('#viewTabsTrack .tab-btn.active');
+      if (activeTab) moveSlidingPill('viewTabsTrack', '.tab-glide-pill', activeTab, 'is-gliding');
+    });
   }
 
   if (document.readyState === 'loading') {
@@ -2243,3 +3224,4 @@
     init();
   }
 })();
+

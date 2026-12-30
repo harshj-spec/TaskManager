@@ -1,37 +1,31 @@
-/* TaskFlow — Custom Jet-Black & Electric Blue Executive System */
+﻿/* TaskFlow — Editorial Cream, Ink & Burnt Orange Theme System */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
-  --color-urgent: #ef4444;      /* Red for Urgent */
-  --color-high: #f59e0b;        /* Yellow / Amber for High */
-  --color-medium: #3b82f6;      /* Blue for Normal / Medium */
-  --color-routine: #06b6d4;     /* Cyan for Routines */
-  --color-overdue: #dc2626;     /* Deep Red for Overdue */
+  --tf-cream: #F3EEE3;
+  --tf-surface: #FAF7F1;
+  --tf-well: #EAE3D3;
+  --tf-border: rgba(17, 17, 17, 0.13);
+  --tf-ink: #111111;
+  --tf-ink-soft: #4A453D;
+  --tf-ink-muted: #70695D;
+  --tf-orange: #D9541E;
+  --tf-orange-dark: #B84315;
+  --tf-orange-soft: #FBEAE2;
+  --tf-orange-border: rgba(217, 84, 30, 0.35);
+
+  --color-overdue: #8F1D14;
+  --color-critical: #D9541E;
+  --color-high: #B84315;
+  --color-medium: #4A453D;
+  --color-normal: #70695D;
   color-scheme: light;
 }
 
-html.dark {
-  color-scheme: dark !important;
-}
-
-/* 1. Mouse Cursor & Input Text Fix (Never disappear) */
-input, textarea, select {
-  cursor: text !important;
-  caret-color: #3b82f6 !important;
-}
-
-button, a, select, [role="button"], .cursor-pointer {
-  cursor: pointer !important;
-}
-
-/* Global Transitions */
-body, header, main, div, input, select, textarea, button {
-  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-              border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-              color 0.18s ease,
-              box-shadow 0.2s ease,
-              transform 0.15s ease;
+html, body {
+  background-color: var(--tf-cream);
+  color: var(--tf-ink);
 }
 
 body {
@@ -43,6 +37,18 @@ code, kbd, pre, .font-mono {
   font-family: 'JetBrains Mono', monospace;
 }
 
+/* Warm Surface Harmony */
+.surface-card,
+.task-card {
+  background-color: var(--tf-surface);
+  border-color: var(--tf-border);
+}
+
+::selection {
+  background-color: var(--tf-orange);
+  color: var(--tf-cream);
+}
+
 /* Custom Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
@@ -52,144 +58,156 @@ code, kbd, pre, .font-mono {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(59, 130, 246, 0.3);
+  background: rgba(17, 17, 17, 0.22);
   border-radius: 9999px;
 }
-.dark ::-webkit-scrollbar-thumb {
-  background: rgba(59, 130, 246, 0.4);
-}
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(59, 130, 246, 0.7);
+  background: rgba(217, 84, 30, 0.65);
 }
 
-/* 2. Custom Jet-Black & Electric Blue Dark Mode (Non-AI Look) */
-.dark body {
-  background-color: #030712 !important; /* Pure Deep Obsidian Black */
-  color: #f8fafc;
-}
-
-/* Surfaces & Cards in Dark Mode */
-.dark .surface-card,
-.dark header,
-.dark .bg-white {
-  background-color: #080d1a !important; /* Jet Black with subtle navy tint */
-  border-color: rgba(59, 130, 246, 0.18) !important;
-}
-
-.dark .task-card {
-  background-color: #0c1322 !important;
-  border-color: rgba(59, 130, 246, 0.2) !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-}
-
-.dark .task-card:hover {
-  background-color: #101a30 !important;
-  border-color: rgba(59, 130, 246, 0.45) !important;
+/* Interactive Task Cards */
+.task-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 10px 24px rgba(17, 17, 17, 0.09);
+  border-color: rgba(17, 17, 17, 0.22);
 }
 
-/* 3. Task Priority Colors: Red (Urgent), Yellow (High), Blue (Medium) */
-/* Urgent Task: Crimson Red */
-.task-priority-urgent,
-.dark .urgency-border-overdue,
-.dark .urgency-border-critical {
+/* Urgency borders (Palette-matched) */
+.urgency-border-overdue {
   border-left-width: 4px !important;
-  border-left-color: #ef4444 !important;
-  box-shadow: -2px 0 12px rgba(239, 68, 68, 0.35) !important;
+  border-left-color: #8F1D14 !important;
 }
-
-/* High Priority: Warm Vibrant Yellow */
-.task-priority-high,
-.dark .urgency-border-high {
+.urgency-border-critical {
   border-left-width: 4px !important;
-  border-left-color: #f59e0b !important;
-  box-shadow: -2px 0 12px rgba(245, 158, 11, 0.3) !important;
+  border-left-color: #D9541E !important;
 }
-
-/* Normal / Medium Priority: Electric Blue */
-.task-priority-medium,
-.dark .urgency-border-medium {
+.urgency-border-high {
   border-left-width: 4px !important;
-  border-left-color: #3b82f6 !important;
-  box-shadow: -2px 0 12px rgba(59, 130, 246, 0.3) !important;
+  border-left-color: #B84315 !important;
+}
+.urgency-border-medium {
+  border-left-width: 4px !important;
+  border-left-color: #111111 !important;
+}
+.urgency-border-normal {
+  border-left-width: 4px !important;
+  border-left-color: #A69C8B !important;
 }
 
-/* Badges */
-.badge-urgent {
-  background: #fef2f2;
-  color: #ef4444;
-  border: 1px solid #fecaca;
-}
-.dark .badge-urgent {
-  background: rgba(239, 68, 68, 0.18);
-  color: #fca5a5;
-  border-color: rgba(239, 68, 68, 0.4);
-}
-
-.badge-high {
-  background: #fffbeb;
-  color: #d97706;
-  border: 1px solid #fde68a;
-}
-.dark .badge-high {
-  background: rgba(245, 158, 11, 0.18);
-  color: #fcd34d;
-  border-color: rgba(245, 158, 11, 0.4);
-}
-
-.badge-medium {
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
-}
-.dark .badge-medium {
-  background: rgba(59, 130, 246, 0.18);
-  color: #93c5fd;
-  border-color: rgba(59, 130, 246, 0.4);
-}
-
-/* Checkbox Animation & Glow */
+/* Crisp Ink & Burnt Orange Checkbox */
 .task-checkbox {
   appearance: none;
   -webkit-appearance: none;
-  width: 20px;
-  height: 20px;
-  border: 2px solid #cbd5e1;
-  border-radius: 6px;
-  cursor: pointer !important;
+  width: 22px;
+  height: 22px;
+  border: 2px solid rgba(17, 17, 17, 0.32);
+  border-radius: 7px;
+  cursor: pointer;
   display: inline-grid;
   place-content: center;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   background-color: transparent;
   flex-shrink: 0;
 }
-.dark .task-checkbox {
-  border-color: #3b82f6;
-}
-.task-checkbox:checked {
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  border-color: #2563eb;
+
+.task-checkbox:hover {
+  border-color: var(--tf-orange);
   transform: scale(1.08);
-  box-shadow: 0 0 10px rgba(37, 99, 235, 0.5);
 }
+
+.task-checkbox:checked {
+  background-color: var(--tf-ink);
+  border-color: var(--tf-ink);
+  box-shadow: 0 4px 12px rgba(17, 17, 17, 0.22);
+}
+
 .task-checkbox:checked::before {
-  content: "✓";
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 800;
-  line-height: 1;
+  content: "";
+  width: 6px;
+  height: 11px;
+  border: solid var(--tf-cream);
+  border-width: 0 2.2px 2.2px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+  animation: checkmarkPop 0.18s ease-in-out forwards;
 }
 
-/* 4. Frontend Animations */
+@keyframes checkmarkPop {
+  0% { transform: rotate(45deg) scale(0) translate(-1px, -1px); }
+  100% { transform: rotate(45deg) scale(1) translate(-1px, -1px); }
+}
+
+/* Smooth Tab Transitions */
+.nav-page-btn.active {
+  color: var(--tf-cream);
+  background-color: var(--tf-ink);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(17, 17, 17, 0.18);
+}
+
+.tab-btn.active {
+  background-color: var(--tf-surface);
+  color: var(--tf-orange-dark);
+  box-shadow: 0 1px 4px rgba(17, 17, 17, 0.12);
+  border: 1px solid rgba(17, 17, 17, 0.08);
+}
+
+/* Weekly & Repeat Mode Controls */
+.repeat-mode-btn {
+  color: var(--tf-ink-soft);
+  background-color: transparent;
+}
+.repeat-mode-btn:hover {
+  color: var(--tf-ink);
+}
+.repeat-mode-btn.active {
+  background-color: var(--tf-orange);
+  color: var(--tf-cream);
+  box-shadow: 0 2px 8px rgba(217, 84, 30, 0.3);
+}
+
+.weekly-day-btn {
+  background-color: var(--tf-surface);
+  border-color: rgba(17, 17, 17, 0.18);
+  color: var(--tf-ink-soft);
+}
+.weekly-day-btn:hover {
+  border-color: var(--tf-orange);
+  color: var(--tf-orange-dark);
+  background-color: var(--tf-orange-soft);
+}
+.weekly-day-btn.active {
+  background-color: var(--tf-orange);
+  border-color: var(--tf-orange-dark);
+  color: var(--tf-cream);
+  box-shadow: 0 3px 10px rgba(217, 84, 30, 0.3);
+}
+
+.weekly-filter-pill {
+  background-color: var(--tf-surface);
+  color: var(--tf-ink-soft);
+  border: 1px solid rgba(17, 17, 17, 0.15);
+}
+.weekly-filter-pill:hover {
+  background-color: var(--tf-orange-soft);
+  border-color: var(--tf-orange-border);
+  color: var(--tf-orange-dark);
+}
+.weekly-filter-pill.active {
+  background-color: var(--tf-ink);
+  color: var(--tf-cream);
+  border-color: var(--tf-ink);
+  box-shadow: 0 2px 6px rgba(17, 17, 17, 0.22);
+}
+
+/* Stagger Animation for Tile Replacement Area */
 .animate-flow-in {
-  animation: cardFadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@keyframes cardFadeUp {
+@keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -197,18 +215,19 @@ code, kbd, pre, .font-mono {
   }
 }
 
-.animate-modal {
-  animation: modalScale 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+/* Pulse Glow for Overdue badge */
+.pulse-overdue {
+  animation: subtlePulse 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
 }
 
-@keyframes modalScale {
-  from {
-    opacity: 0;
-    transform: scale(0.95) translateY(10px);
-  }
-  to {
+@keyframes subtlePulse {
+  0%, 100% {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.82;
+    transform: scale(1.02);
   }
 }
 
@@ -216,18 +235,33 @@ code, kbd, pre, .font-mono {
 .completed-title {
   text-decoration: line-through;
   opacity: 0.55;
-  transition: opacity 0.2s ease;
+}
+
+/* Modal Popup Animation */
+.animate-modal {
+  animation: modalScale 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes modalScale {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 
 /* Toast Notifications */
 .toast-item {
-  animation: toastSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: toastEntry 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@keyframes toastSlide {
+@keyframes toastEntry {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.94);
+    transform: translateY(12px) scale(0.95);
   }
   to {
     opacity: 1;
@@ -235,24 +269,585 @@ code, kbd, pre, .font-mono {
   }
 }
 
-/* Pulse Glow */
-.pulse-glow {
-  animation: subtleGlow 2s infinite ease-in-out;
+/* Impact vs Effort Matrix badge */
+.badge-roi-quickwin {
+  background: linear-gradient(135deg, #111111 0%, #2E2B27 100%);
+  color: #F3EEE3;
+}
+.badge-roi-strategic {
+  background: linear-gradient(135deg, #D9541E 0%, #B84315 100%);
+  color: #F3EEE3;
+}
+.badge-roi-polish {
+  background: linear-gradient(135deg, #4A453D 0%, #111111 100%);
+  color: #F3EEE3;
 }
 
-@keyframes subtleGlow {
-  0%, 100% {
-    box-shadow: 0 0 8px rgba(59, 130, 246, 0.3);
-  }
-  50% {
-    box-shadow: 0 0 18px rgba(59, 130, 246, 0.6);
+/* ========================================== */
+/* INTRO LOGO REVEAL SPLASH SCREEN            */
+/* (Slow Inwards-to-Outwards Iris Opening)    */
+/* ========================================== */
+@property --splash-iris {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+#appSplashScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background-color: var(--tf-cream);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  --splash-iris: 0%;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--splash-iris), black calc(var(--splash-iris) + 6%));
+  mask-image: radial-gradient(circle at 50% 50%, transparent var(--splash-iris), black calc(var(--splash-iris) + 6%));
+  transition: --splash-iris 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.65s ease 0.25s;
+}
+
+#appSplashScreen.splash-hide {
+  --splash-iris: 115%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#appSplashScreen.splash-hide .splash-logo-badge,
+#appSplashScreen.splash-hide .splash-wordmark-mask,
+#appSplashScreen.splash-hide .splash-tagline,
+#appSplashScreen.splash-hide .splash-accent-bar {
+  transform: scale(1.14);
+  opacity: 0;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+}
+
+.splash-logo-badge {
+  width: 96px;
+  height: 96px;
+  border-radius: 28px;
+  background-color: var(--tf-orange);
+  color: var(--tf-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 24px 52px rgba(217, 84, 30, 0.32), 0 4px 12px rgba(17, 17, 17, 0.14);
+  transform: scale(0.35) rotate(-10deg);
+  opacity: 0;
+  animation: splashBadgePop 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards;
+}
+
+.splash-draw-board {
+  stroke-dasharray: 110;
+  stroke-dashoffset: 110;
+  animation: splashStrokeDraw 1.05s cubic-bezier(0.4, 0, 0.2, 1) 0.35s forwards;
+}
+
+.splash-draw-check {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: splashStrokeDraw 0.6s cubic-bezier(0.16, 1, 0.3, 1) 1.08s forwards;
+}
+
+.splash-wordmark-mask {
+  overflow: hidden;
+  margin-top: 22px;
+}
+
+.splash-wordmark {
+  font-size: 2.5rem;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: var(--tf-ink);
+  transform: translateY(115%) scale(0.92);
+  opacity: 0;
+  animation: splashWordUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.72s forwards;
+}
+
+.splash-wordmark .splash-dot {
+  color: var(--tf-orange);
+}
+
+.splash-tagline {
+  margin-top: 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--tf-ink-muted);
+  opacity: 0;
+  transform: translateY(10px);
+  animation: splashFadeUp 0.7s ease 1.15s forwards;
+}
+
+.splash-accent-bar {
+  margin-top: 24px;
+  width: 118px;
+  height: 3.5px;
+  border-radius: 9999px;
+  background-color: rgba(17, 17, 17, 0.12);
+  overflow: hidden;
+  opacity: 0;
+  animation: splashFadeUp 0.45s ease 0.85s forwards;
+}
+
+.splash-accent-bar > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--tf-orange);
+  transform-origin: center center;
+  transform: scaleX(0);
+  animation: splashBarFill 1.55s cubic-bezier(0.22, 1, 0.36, 1) 0.85s forwards;
+}
+
+@keyframes splashBadgePop {
+  0% { opacity: 0; transform: scale(0.35) rotate(-10deg); }
+  68% { opacity: 1; transform: scale(1.06) rotate(1.5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes splashStrokeDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes splashWordUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes splashFadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes splashBarFill {
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-logo-badge,
+  .splash-draw-board,
+  .splash-draw-check,
+  .splash-wordmark,
+  .splash-tagline,
+  .splash-accent-bar,
+  .splash-accent-bar > span {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
   }
 }
 
-/* Halation reduction typography */
-.dark h1, .dark h2, .dark h3, .dark h4 {
-  color: #f8fafc;
+/* ========================================== */
+/* TASKFLOW MICRO-INTERACTION & MOTION SYSTEM */
+/* (10 Animations + 10 Animation Principles)  */
+/* ========================================== */
+
+/* 1. Tab Pill Glide (Squash & Stretch + Follow-Through) */
+.sliding-pill-track {
+  position: relative;
 }
-.dark p, .dark span.text-slate-500, .dark span.text-slate-400 {
-  color: #94a3b8;
+.sliding-pill-track > button,
+.sliding-pill-track > .nav-page-btn,
+.sliding-pill-track > .tab-btn,
+.sliding-pill-track > .repeat-mode-btn {
+  position: relative;
+  z-index: 1;
+}
+
+.nav-glide-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: 0;
+  border-radius: 0.5rem;
+  background-color: var(--tf-ink);
+  box-shadow: 0 2px 8px rgba(17, 17, 17, 0.2);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: left 0.28s cubic-bezier(0.22, 1.15, 0.36, 1),
+              width 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.16s ease;
+  will-change: left, width;
+}
+
+.tab-glide-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: 0;
+  border-radius: 0.5rem;
+  background-color: var(--tf-surface);
+  border: 1px solid rgba(17, 17, 17, 0.08);
+  box-shadow: 0 2px 6px rgba(17, 17, 17, 0.12);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: left 0.28s cubic-bezier(0.22, 1.15, 0.36, 1),
+              width 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.16s ease;
+  will-change: left, width;
+}
+
+.nav-glide-pill.is-gliding,
+.tab-glide-pill.is-gliding {
+  transform: scaleY(0.92);
+}
+
+/* Disable solid active backgrounds when sliding pill drives the track */
+#mainNavTrack.has-pill .nav-page-btn.active {
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--tf-cream);
+}
+#viewTabsTrack.has-pill .tab-btn.active {
+  background-color: transparent;
+  box-shadow: none;
+  border-color: transparent;
+  color: var(--tf-orange-dark);
+}
+
+/* 2. Toggle Squash (Sliding Knob + Checkbox Overshoot) */
+.repeat-sliding-knob {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: 0;
+  border-radius: 0.5rem;
+  background-color: var(--tf-orange);
+  box-shadow: 0 2px 8px rgba(217, 84, 30, 0.3);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: left 0.26s cubic-bezier(0.2, 1.25, 0.35, 1),
+              width 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.15s ease;
+  will-change: left, width, transform;
+}
+.repeat-sliding-knob.is-squashing {
+  transform: scaleX(1.16) scaleY(0.84);
+}
+#repeatModeTrack.has-pill .repeat-mode-btn.active {
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--tf-cream);
+}
+
+/* Anticipation windup & squash-pop on task checkboxes */
+.task-checkbox:active {
+  transform: scale(0.84);
+}
+.task-checkbox.just-checked {
+  animation: checkboxOvershoot 0.34s cubic-bezier(0.2, 1.35, 0.35, 1) forwards;
+}
+@keyframes checkboxOvershoot {
+  0% { transform: scale(0.82); }
+  45% { transform: scale(1.2, 0.86); }
+  75% { transform: scale(0.95, 1.08); }
+  100% { transform: scale(1); }
+}
+
+/* 3. Hold-to-Confirm Delete (Anticipation + Drain-Back) */
+.hold-delete-btn {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.hold-delete-fill {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(143, 29, 20, 0.22);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.hold-delete-btn.is-holding .hold-delete-fill {
+  transform: scaleX(1);
+  transition: transform 0.68s linear;
+}
+.hold-delete-btn.is-holding {
+  color: #8F1D14 !important;
+  border-color: rgba(143, 29, 20, 0.45) !important;
+  animation: holdTremor 0.14s ease-in-out infinite alternate;
+}
+@keyframes holdTremor {
+  from { transform: translateX(-0.8px) scale(0.97); }
+  to { transform: translateX(0.8px) scale(0.97); }
+}
+.hold-delete-btn > svg,
+.hold-delete-btn > span:not(.hold-delete-fill) {
+  position: relative;
+  z-index: 1;
+}
+
+/* 4. Magnetic Button (Cursor Lean + Secondary Label Follow-Through) */
+.magnetic-btn {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 0.2s ease,
+              box-shadow 0.2s ease;
+  will-change: transform;
+}
+.magnetic-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* 5. Origin-Aware Menu (Grows from trigger corner) */
+.origin-menu {
+  transform-origin: top right;
+  opacity: 0;
+  transform: scale(0.86) translateY(-6px);
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.18s ease,
+              transform 0.24s cubic-bezier(0.16, 1.15, 0.3, 1),
+              visibility 0.18s step-end;
+}
+.origin-menu.is-open {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  pointer-events: auto;
+  visibility: visible;
+  transition: opacity 0.18s ease,
+              transform 0.26s cubic-bezier(0.16, 1.15, 0.3, 1),
+              visibility 0s step-start;
+}
+
+/* 6. Search Expand (Icon Unrolls Field) */
+.search-expand-wrap {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 0.75rem;
+  background-color: #EAE3D3;
+  border: 1px solid rgba(17, 17, 17, 0.13);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  transition: width 0.32s cubic-bezier(0.16, 1.12, 0.3, 1),
+              border-color 0.2s ease,
+              box-shadow 0.2s ease,
+              background-color 0.2s ease;
+  flex-shrink: 0;
+}
+.search-expand-wrap.is-expanded {
+  width: 224px;
+  background-color: #FAF7F1;
+  border-color: var(--tf-orange);
+  box-shadow: 0 0 0 3px rgba(217, 84, 30, 0.14);
+}
+.search-expand-icon {
+  position: relative;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tf-ink-soft);
+  transition: color 0.2s ease, transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.search-expand-wrap.is-expanded .search-expand-icon {
+  color: var(--tf-orange-dark);
+  transform: scale(0.92);
+}
+.search-expand-input {
+  width: 100%;
+  opacity: 0;
+  pointer-events: none;
+  background: transparent;
+  border: 0;
+  outline: none;
+  padding: 0 10px 0 0;
+  font-size: 0.75rem;
+  color: var(--tf-ink);
+  transition: opacity 0.2s ease 0.06s;
+}
+.search-expand-wrap.is-expanded .search-expand-input {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (max-width: 639px) {
+  .search-expand-wrap {
+    flex: 1;
+    width: auto;
+    background-color: #FAF7F1;
+  }
+  .search-expand-wrap.is-expanded {
+    width: auto;
+  }
+  .search-expand-input {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* 7. Button-to-Progress Morph */
+.btn-progress-morph {
+  position: relative;
+  overflow: hidden;
+  transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              border-radius 0.24s ease,
+              padding 0.24s ease,
+              background-color 0.22s ease,
+              transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-progress-morph.is-progressing {
+  border-radius: 9999px !important;
+  background-color: var(--tf-well) !important;
+  color: var(--tf-ink) !important;
+  box-shadow: inset 0 1px 2px rgba(17, 17, 17, 0.14) !important;
+  padding-left: 1.5rem !important;
+  padding-right: 1.5rem !important;
+}
+.btn-progress-track {
+  position: absolute;
+  inset: 0;
+  background-color: var(--tf-orange);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-progress-morph.is-progressing .btn-progress-track {
+  transform: scaleX(0.84);
+}
+.btn-progress-morph.is-complete .btn-progress-track {
+  transform: scaleX(1);
+  background-color: var(--tf-ink);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.btn-progress-morph.is-complete {
+  color: var(--tf-cream) !important;
+}
+
+/* 8. Skeleton Handoff (Shimmer Reveal) */
+.task-skeleton-card {
+  border-radius: 1rem;
+  border: 1px solid rgba(17, 17, 17, 0.08);
+  background-color: var(--tf-surface);
+  padding: 1rem;
+  overflow: hidden;
+  position: relative;
+}
+.skeleton-bar {
+  border-radius: 0.5rem;
+  background: linear-gradient(90deg, #EAE3D3 25%, #F8F4EC 50%, #EAE3D3 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.1s ease-in-out infinite;
+}
+@keyframes skeletonShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.task-card-reveal {
+  animation: cardStaggerIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes cardStaggerIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 9. Velocity Tilt (Drag & Pointer Physics) */
+.velocity-tilt-card {
+  transition: transform 0.42s cubic-bezier(0.18, 1.35, 0.36, 1),
+              box-shadow 0.22s ease,
+              border-color 0.22s ease;
+  will-change: transform;
+}
+.velocity-tilt-card.is-tilting {
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  z-index: 5;
+  box-shadow: 0 14px 30px rgba(17, 17, 17, 0.12);
+}
+
+/* 10. Liquid Heart (Focus / Favorite Glass Fill & Slosh) */
+.liquid-heart-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.22s cubic-bezier(0.2, 1.35, 0.35, 1),
+              background-color 0.18s ease;
+}
+.liquid-heart-btn:active {
+  transform: scale(0.84);
+}
+.liquid-heart-svg {
+  overflow: visible;
+}
+.liquid-heart-fill-rect {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: y 0.45s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+.liquid-heart-btn.is-favorite {
+  color: var(--tf-orange);
+}
+.liquid-heart-btn.just-sloshed {
+  animation: heartPop 0.38s cubic-bezier(0.2, 1.4, 0.35, 1);
+}
+.liquid-heart-btn.just-sloshed .liquid-heart-wave {
+  animation: heartSlosh 0.72s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+@keyframes heartPop {
+  0% { transform: scale(0.85); }
+  45% { transform: scale(1.26); }
+  75% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+@keyframes heartSlosh {
+  0% { transform: translateX(-8px) translateY(2px); }
+  30% { transform: translateX(6px) translateY(-1.5px); }
+  60% { transform: translateX(-4px) translateY(0.8px); }
+  82% { transform: translateX(2px) translateY(-0.4px); }
+  100% { transform: translateX(0) translateY(0); }
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  .nav-glide-pill,
+  .tab-glide-pill,
+  .repeat-sliding-knob,
+  .hold-delete-fill,
+  .magnetic-btn,
+  .magnetic-label,
+  .origin-menu,
+  .search-expand-wrap,
+  .btn-progress-morph,
+  .velocity-tilt-card,
+  .liquid-heart-btn,
+  .liquid-heart-fill-rect {
+    transition: none !important;
+    animation: none !important;
+  }
+  .skeleton-bar,
+  .task-card-reveal,
+  .task-checkbox.just-checked,
+  .hold-delete-btn.is-holding,
+  .liquid-heart-btn.just-sloshed,
+  .liquid-heart-btn.just-sloshed .liquid-heart-wave {
+    animation: none !important;
+  }
 }
