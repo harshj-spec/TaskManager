@@ -306,8 +306,8 @@ code, kbd, pre, .font-mono {
   --splash-iris: 0%;
   -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--splash-iris), black calc(var(--splash-iris) + 5%));
   mask-image: radial-gradient(circle at 50% 50%, transparent var(--splash-iris), black calc(var(--splash-iris) + 5%));
-  transition: --splash-iris 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.42s ease 0.14s;
+  transition: --splash-iris 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.58s ease 0.28s;
 }
 
 #appSplashScreen.splash-hide {
@@ -323,7 +323,7 @@ code, kbd, pre, .font-mono {
   justify-content: center;
   gap: 1.5rem;
   max-width: 94vw;
-  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
 }
 
 #appSplashScreen.splash-hide .splash-lockup {
@@ -344,19 +344,19 @@ code, kbd, pre, .font-mono {
   box-shadow: 0 24px 52px rgba(217, 84, 30, 0.32), 0 4px 12px rgba(17, 17, 17, 0.14);
   transform: scale(0.45) rotate(-8deg);
   opacity: 0;
-  animation: splashBadgePop 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards;
+  animation: splashBadgePop 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
 }
 
 .splash-draw-board {
   stroke-dasharray: 110;
   stroke-dashoffset: 110;
-  animation: splashStrokeDraw 0.55s cubic-bezier(0.4, 0, 0.2, 1) 0.16s forwards;
+  animation: splashStrokeDraw 0.85s cubic-bezier(0.4, 0, 0.2, 1) 0.25s forwards;
 }
 
 .splash-draw-check {
   stroke-dasharray: 24;
   stroke-dashoffset: 24;
-  animation: splashStrokeDraw 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.54s forwards;
+  animation: splashStrokeDraw 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.88s forwards;
 }
 
 .splash-text-stack {
@@ -379,7 +379,7 @@ code, kbd, pre, .font-mono {
   color: var(--tf-ink);
   transform: translateX(-18%) translateY(10%);
   opacity: 0;
-  animation: splashWordSlide 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.32s forwards;
+  animation: splashWordSlide 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.48s forwards;
 }
 
 .splash-wordmark .splash-dot {
@@ -394,7 +394,7 @@ code, kbd, pre, .font-mono {
   color: var(--tf-ink-muted);
   opacity: 0;
   transform: translateY(6px);
-  animation: splashFadeUp 0.42s ease 0.55s forwards;
+  animation: splashFadeUp 0.62s ease 0.88s forwards;
 }
 
 .splash-byline span {
@@ -411,7 +411,7 @@ code, kbd, pre, .font-mono {
   background-color: rgba(17, 17, 17, 0.12);
   overflow: hidden;
   opacity: 0;
-  animation: splashFadeUp 0.25s ease 0.42s forwards;
+  animation: splashFadeUp 0.35s ease 0.68s forwards;
 }
 
 .splash-accent-bar > span {
@@ -421,7 +421,7 @@ code, kbd, pre, .font-mono {
   background-color: var(--tf-orange);
   transform-origin: left center;
   transform: scaleX(0);
-  animation: splashBarFill 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.42s forwards;
+  animation: splashBarFill 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.68s forwards;
 }
 
 @keyframes splashWordSlide {
