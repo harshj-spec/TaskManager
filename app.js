@@ -526,8 +526,10 @@
     }
 
     const [y, mo, d] = dueDateStr.split('-').map(Number);
-    const [h, mi] = dueTimeStr.split(':').map(Number);
-    const targetDateObj = new Date(y, mo - 1, d, h || 23, mi || 59, 0, 0);
+    const [rawH, rawMi] = dueTimeStr.split(':').map(Number);
+    const targetH = Number.isFinite(rawH) ? rawH : 23;
+    const targetM = Number.isFinite(rawMi) ? rawMi : 59;
+    const targetDateObj = new Date(y, mo - 1, d, targetH, targetM, 0, 0);
 
     const diffMs = targetDateObj.getTime() - now.getTime();
     const diffHours = diffMs / (1000 * 60 * 60);
@@ -1417,7 +1419,7 @@
         if (isDayFiltered && !weeklyDays.includes(Number(state.selectedWeeklyDay))) {
           return;
         }
-        if (state.activeTab === 'today' && !weeklyDays.includes(todayDow)) return;
+        if ((state.activeTab === 'today' || state.activeTab === 'urgency') && !weeklyDays.includes(todayDow)) return;
 
         const completedArr = Array.isArray(task.completedDates) ? task.completedDates : [];
         const skippedArr = Array.isArray(task.skippedDates) ? task.skippedDates : [];
@@ -1438,7 +1440,7 @@
           });
         }
 
-        if (state.activeTab === 'today') {
+        if (state.activeTab === 'today' || state.activeTab === 'urgency') {
           if (!isDoneToday && !isSkippedToday) {
             const urgency = calculateTaskUrgency(task, todayStr, task.weeklyTime);
             pendingList.push({
@@ -1453,7 +1455,7 @@
             dueTodayCount++;
           }
         } else {
-          // Always queue next matching weekday (e.g. next Thursday, NOT Friday)
+          // Weekly / All Backlog tabs show the task's next scheduled matching weekday
           const nextOccDate = getNextOpenRecurringDate(task, todayStr, allowedDays);
           const urgency = calculateTaskUrgency(task, nextOccDate, task.weeklyTime);
           pendingList.push({
@@ -1472,6 +1474,7 @@
 
         task.schedules.forEach(sch => {
           if (state.activeTab === 'today' && sch.date !== todayStr) return;
+          if (state.activeTab === 'urgency' && sch.date > todayStr) return;
 
           const urgency = calculateTaskUrgency(task, sch.date, sch.time);
           const item = {
@@ -1494,6 +1497,7 @@
       } else {
         if (state.activeTab === 'daily' || state.activeTab === 'weekly') return;
         if (state.activeTab === 'today' && task.dueDate !== todayStr) return;
+        if (state.activeTab === 'urgency' && (task.dueDate || todayStr) > todayStr) return;
 
         const urgency = calculateTaskUrgency(task, task.dueDate, task.dueTime);
         const item = {
@@ -1703,12 +1707,9 @@
             <div class="flex items-center gap-1">
               ${!isCompleted && (task.isDaily || task.isWeekly) ? (() => {
                 const deferDate = getNextDeferredDate(task, targetDate);
-                const deferLabel = task.isWeekly
-                  ? `Next ${WEEKDAY_SHORT[getDayOfWeek(deferDate)]}`
-                  : (deferDate === getOffsetDateString(1) ? 'Tomorrow' : formatDateFriendly(deferDate));
                 return `
-                  <button type="button" data-defer-date="${escapeHtml(deferDate)}" title="Move to ${escapeHtml(formatDateFriendly(deferDate))}" class="btn-card-defer px-2 py-1 text-[11px] font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition whitespace-nowrap">
-                    → ${escapeHtml(deferLabel)}
+                  <button type="button" data-defer-date="${escapeHtml(deferDate)}" title="Skip for today" class="btn-card-defer px-2.5 py-1 text-[11px] font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg transition whitespace-nowrap">
+                    Skip
                   </button>
                 `;
               })() : ''}
@@ -1916,12 +1917,7 @@
     soundSynth.playSubtask();
     saveData();
     renderAll();
-    showToast(
-      task.isDaily
-        ? `Skipped today for "${task.title}". It will return ${formatDateFriendly(nextDate)}.`
-        : `Moved "${task.title}" to ${formatDateFriendly(nextDate)}.`,
-      'info'
-    );
+    showToast(`Skipped "${task.title}" for today.`, 'info');
   }
 
   function handleToggleTask(taskId, scheduleId, targetDate, isDone, event) {
@@ -1946,12 +1942,7 @@
         const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
         const y = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
         particleCelebration.burst(x, y);
-        showToast(
-          task.isDaily
-            ? `Completed "${task.title}"! Returns ${formatDateFriendly(nextDate)}.`
-            : `Completed "${task.title}"! Next scheduled for ${formatDateFriendly(nextDate)}.`,
-          'success'
-        );
+        showToast(`Completed "${task.title}"`, 'success');
       } else {
         task.completedDates = task.completedDates.filter(d => d !== targetDate);
         task.hiddenCompletedDates = task.hiddenCompletedDates.filter(d => d !== targetDate);
@@ -2355,9 +2346,8 @@
     }
     const timeVal = document.getElementById('modalWeeklyTimeInput')?.value || '';
     const label = formatWeeklyDaysLabel(days);
-    const nextDate = getNextWeeklyDate(days, getTodayDateString());
     const timePart = timeVal ? ` at ${formatTime(timeVal)}` : '';
-    summaryEl.textContent = `Repeats ${label.toLowerCase()}${timePart} · Next: ${formatDateFriendly(nextDate)}`;
+    summaryEl.textContent = `Repeats ${label.toLowerCase()}${timePart}`;
   }
 
   function renderModalSubtasks() {
@@ -2546,10 +2536,17 @@
         createdAt: new Date().toISOString()
       };
       state.tasks.unshift(newTask);
-      showToast(
-        isWeekly ? `Created "${title}" (${formatWeeklyDaysLabel(weeklyDays)})` : `Created "${title}"`,
-        'success'
-      );
+      const todayStr = getTodayDateString();
+      const todayDow = getDayOfWeek(todayStr);
+      let createdMsg = `Created "${title}"`;
+      if (isWeekly && !weeklyDays.includes(todayDow)) {
+        createdMsg = `Saved "${title}" (${formatWeeklyDaysLabel(weeklyDays)}) — check the Weekly tab to view it.`;
+      } else if (isWeekly) {
+        createdMsg = `Created "${title}" (${formatWeeklyDaysLabel(weeklyDays)})`;
+      } else if (!isDaily && primaryDueDate > todayStr) {
+        createdMsg = `Saved "${title}" for ${formatDateFriendly(primaryDueDate)} — check All Backlog to view it.`;
+      }
+      showToast(createdMsg, 'success');
     }
 
     saveData();
