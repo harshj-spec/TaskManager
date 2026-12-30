@@ -911,6 +911,7 @@ h1, h2, .font-display {
 
 /* ========================================== */
 /* HEADER TOP-LEFT & TOP-RIGHT CORNER FRAMING */
+/* (Seamless botanical topographic stationery)*/
 /* ========================================== */
 .header-corner {
   display: none;
@@ -922,18 +923,18 @@ h1, h2, .font-display {
   user-select: none;
   z-index: 0;
   overflow: hidden;
-  background-image: radial-gradient(rgba(53, 94, 75, 0.09) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-color: var(--tf-cream);
+  background-image: radial-gradient(rgba(29, 36, 32, 0.14) 1px, transparent 1px);
+  background-size: 18px 18px;
+  background-position: 0 0;
 }
 
 .header-corner-left {
   left: 0;
-  border-right: 1px solid rgba(53, 94, 75, 0.10);
 }
 
 .header-corner-right {
   right: 0;
-  border-left: 1px solid rgba(53, 94, 75, 0.10);
 }
 
 @media (min-width: 1248px) {
@@ -942,42 +943,27 @@ h1, h2, .font-display {
   }
 }
 
-.header-corner-svg {
-  position: absolute;
-  top: 0;
-  width: 340px;
-  height: 100%;
-  display: block;
-}
-
-.header-corner-left .header-corner-svg {
-  right: 0;
-}
-
-.header-corner-right .header-corner-svg {
-  left: 0;
-}
-
-/* Continues the side vertical hairline straight to the top viewport edge */
+/* Continues the vertical drafting hairline rail straight to y=0 */
 .header-corner-rail {
   position: absolute;
   top: 0;
   bottom: 0;
   width: 1px;
-  background: linear-gradient(to bottom, rgba(53, 94, 75, 0.10), rgba(29, 36, 32, 0.22));
+  background-color: rgba(29, 36, 32, 0.22);
+  z-index: 2;
 }
 
 .header-corner-left .header-corner-rail {
-  right: 14px;
+  left: 26px;
 }
 
 .header-corner-right .header-corner-rail {
-  left: 14px;
+  right: 26px;
 }
 
 /* ========================================== */
-/* AMBIENT SIDE-MARGIN STUDIO ANIMATIONS      */
-/* (Frames outer gutters up to TaskFlow tiles)*/
+/* AMBIENT SIDE-MARGIN BOTANICAL FRAMING      */
+/* (Matches olive branch & wave corner style) */
 /* ========================================== */
 .ambient-margin {
   display: none;
@@ -989,103 +975,103 @@ h1, h2, .font-display {
   user-select: none;
   z-index: 0;
   overflow: hidden;
-  opacity: 0.92;
-  background-image: radial-gradient(rgba(53, 94, 75, 0.09) 1px, transparent 1px);
-  background-size: 22px 22px;
-  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 90%, transparent 100%);
-  mask-image: linear-gradient(to bottom, black 0%, black 90%, transparent 100%);
-  transition: opacity 0.4s ease;
+  background-image: radial-gradient(rgba(29, 36, 32, 0.14) 1px, transparent 1px);
+  background-size: 18px 18px;
+  background-position: 0 -64px;
 }
 
 .ambient-margin-left {
   left: 0;
-  border-right: 1px solid rgba(53, 94, 75, 0.10);
 }
 
 .ambient-margin-right {
   right: 0;
-  border-left: 1px solid rgba(53, 94, 75, 0.10);
 }
 
-/* Appear strictly outside the max-w-7xl px-8 (76rem) dashboard column */
 @media (min-width: 1248px) {
   .ambient-margin {
     display: block;
   }
 }
 
-@media (min-width: 1440px) {
-  .ambient-margin {
-    opacity: 1;
-  }
-}
-
-.ambient-art-svg {
-  position: absolute;
-  top: 0;
-  width: 340px;
-  height: 100%;
-  display: block;
-}
-
-.ambient-margin-left .ambient-art-svg {
-  right: 0;
-}
-
-.ambient-margin-right .ambient-art-svg {
-  left: 0;
-}
-
-/* Crisp vertical hairline rail hugging the TaskFlow tile edge */
+/* Continuous vertical hairline rail running edge-to-edge */
 .ambient-rail-line {
   position: absolute;
   top: 0;
   bottom: 0;
   width: 1px;
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(29, 36, 32, 0.18) 12%,
-    rgba(53, 94, 75, 0.34) 50%,
-    rgba(29, 36, 32, 0.18) 88%,
-    transparent 100%
-  );
+  background-color: rgba(29, 36, 32, 0.22);
+  z-index: 2;
 }
 
 .ambient-margin-left .ambient-rail-line {
-  right: 14px;
+  left: 26px;
 }
 
 .ambient-margin-right .ambient-rail-line {
-  left: 14px;
+  right: 26px;
+}
+
+/* Crisp + registration crosshairs centered directly on the rail line */
+.rail-tick {
+  position: absolute;
+  left: -5.5px;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+}
+
+.rail-tick::before,
+.rail-tick::after {
+  content: "";
+  position: absolute;
+  background-color: rgba(29, 36, 32, 0.42);
+}
+
+.rail-tick::before {
+  top: 5.5px;
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+.rail-tick::after {
+  left: 5.5px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.rail-tick-header {
+  top: 26px;
 }
 
 /* Traveling calm beads along each drafting rail */
 .ambient-rail-bead {
   position: absolute;
-  left: -3px;
-  width: 7px;
-  height: 44px;
+  left: -2.5px;
+  width: 6px;
+  height: 40px;
   border-radius: 9999px;
-  background: linear-gradient(to bottom, transparent, rgba(53, 94, 75, 0.72), transparent);
-  animation: ambientBeadDown 11s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  background: linear-gradient(to bottom, transparent, rgba(53, 94, 75, 0.68), transparent);
+  animation: ambientBeadDown 12s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 
 .ambient-rail-bead-alt {
-  height: 28px;
-  background: linear-gradient(to bottom, transparent, rgba(143, 106, 48, 0.68), transparent);
-  animation: ambientBeadDown 15s cubic-bezier(0.45, 0.05, 0.55, 0.95) -7s infinite;
+  height: 26px;
+  background: linear-gradient(to bottom, transparent, rgba(143, 106, 48, 0.62), transparent);
+  animation: ambientBeadDown 16.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) -7.5s infinite;
 }
 
 .ambient-rail-bead-up {
-  height: 44px;
-  animation: ambientBeadUp 12.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) -2s infinite;
+  height: 40px;
+  animation: ambientBeadUp 13.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) -2.5s infinite;
 }
 
 .ambient-rail-bead-up-alt {
-  height: 28px;
-  background: linear-gradient(to bottom, transparent, rgba(143, 106, 48, 0.68), transparent);
-  animation: ambientBeadUp 16.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) -8s infinite;
+  height: 26px;
+  background: linear-gradient(to bottom, transparent, rgba(143, 106, 48, 0.62), transparent);
+  animation: ambientBeadUp 18s cubic-bezier(0.45, 0.05, 0.55, 0.95) -9s infinite;
 }
 
 @keyframes ambientBeadDown {
@@ -1102,129 +1088,131 @@ h1, h2, .font-display {
   100% { top: -6%; opacity: 0; }
 }
 
-/* Slow continuous contour line tracing */
-.ambient-trace {
-  stroke-dasharray: 28 14 14 44;
-  animation: ambientTraceFlow 20s linear infinite;
+/* Corner topographic wave clusters (exact alignment across sticky header line) */
+.corner-wave-svg {
+  position: absolute;
+  width: 260px;
+  height: 230px;
+  display: block;
+  z-index: 1;
 }
 
-.ambient-trace-2 {
-  stroke-dasharray: 22 20 12 46;
-  animation-duration: 26s;
-  animation-direction: reverse;
+.corner-wave-header-left {
+  top: 0;
+  left: 0;
 }
 
-.ambient-trace-3 {
-  stroke-dasharray: 16 30 10 44;
-  animation-duration: 24s;
-  animation-delay: -6s;
+.corner-wave-header-right {
+  top: 0;
+  right: 0;
+  transform: scaleX(-1);
 }
 
-@keyframes ambientTraceFlow {
+.corner-wave-top-left {
+  top: -64px;
+  left: 0;
+}
+
+.corner-wave-top-right {
+  top: -64px;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.corner-wave-bottom-left {
+  bottom: 0;
+  left: 0;
+  transform: scaleY(-1);
+}
+
+.corner-wave-bottom-right {
+  bottom: 0;
+  right: 0;
+  transform: scale(-1, -1);
+}
+
+/* Gentle breathing shimmer on topographic contours & dotted arcs */
+.wave-contour {
+  animation: waveContourBreath 11s ease-in-out infinite;
+}
+
+.wave-contour-alt {
+  animation-delay: -5.5s;
+}
+
+@keyframes waveContourBreath {
+  0%, 100% { opacity: 0.78; }
+  50%      { opacity: 1; }
+}
+
+.dotted-arc-drift {
+  stroke-dashoffset: 0;
+  animation: dottedArcGlide 26s linear infinite;
+}
+
+@keyframes dottedArcGlide {
   0%   { stroke-dashoffset: 0; }
-  100% { stroke-dashoffset: -200; }
+  100% { stroke-dashoffset: -30; }
 }
 
-/* Breathing concentric arcs anchored to tile edge */
-.ambient-breathe {
+.dotted-arc-breathe {
   transform-box: fill-box;
   transform-origin: center center;
-  animation: ambientArcBreathe 10s ease-in-out infinite;
-}
-
-.ambient-breathe-2 {
-  animation-duration: 13s;
-  animation-delay: -4s;
+  animation: ambientArcBreathe 12s ease-in-out infinite;
 }
 
 @keyframes ambientArcBreathe {
-  0%, 100% { transform: scale(1); opacity: 0.85; }
-  50%      { transform: scale(1.055); opacity: 1; }
+  0%, 100% { transform: scale(1); opacity: 0.78; }
+  50%      { transform: scale(1.045); opacity: 1; }
 }
 
-/* Gently swaying botanical silhouettes */
-.ambient-leaf {
-  transform-box: fill-box;
-  transform-origin: bottom center;
-  animation: ambientLeafSway 9.5s ease-in-out infinite;
+/* Hand-drawn olive branches anchored right to the outer viewport edges */
+.olive-sprig {
+  position: absolute;
+  display: block;
+  z-index: 3;
 }
 
-.ambient-leaf-2 {
-  animation-duration: 12s;
-  animation-delay: -3.5s;
+.olive-sprig-left-mid {
+  left: -4px;
+  top: 32%;
+  width: 175px;
+  height: auto;
+  transform-origin: 0% 94%;
+  animation: oliveSwayLeft 11.5s ease-in-out infinite;
 }
 
-.ambient-leaf-3 {
-  transform-origin: right center;
-  animation-duration: 11s;
-  animation-delay: -6.5s;
+.olive-sprig-right-upper {
+  right: -4px;
+  top: 17%;
+  width: 165px;
+  height: auto;
+  transform-origin: 100% 8%;
+  animation: oliveSwayRightUpper 13s ease-in-out -3s infinite;
 }
 
-@keyframes ambientLeafSway {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50%      { transform: translateY(-11px) rotate(4.2deg); }
+.olive-sprig-right-lower {
+  right: -4px;
+  bottom: 14%;
+  width: 175px;
+  height: auto;
+  transform-origin: 100% 94%;
+  animation: oliveSwayRightLower 12.5s ease-in-out -6s infinite;
 }
 
-/* Drifting registration crosshairs */
-.ambient-float {
-  transform-box: fill-box;
-  transform-origin: center center;
-  animation: ambientFloatDrift 11s ease-in-out infinite;
+@keyframes oliveSwayLeft {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(2.4deg) translateY(-3px); }
 }
 
-.ambient-float-2 {
-  animation-duration: 14s;
-  animation-delay: -4.5s;
+@keyframes oliveSwayRightUpper {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(-2.2deg) translateY(3px); }
 }
 
-.ambient-float-3 {
-  animation-duration: 15.5s;
-  animation-delay: -8s;
-}
-
-@keyframes ambientFloatDrift {
-  0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.72; }
-  50%      { transform: translateY(-16px) rotate(18deg); opacity: 1; }
-}
-
-/* Slowly rotating hairline diamonds */
-.ambient-diamond {
-  transform-box: fill-box;
-  transform-origin: center center;
-  animation: ambientDiamondOrbit 13s ease-in-out infinite;
-}
-
-.ambient-diamond-2 {
-  animation-duration: 16s;
-  animation-delay: -5s;
-}
-
-.ambient-diamond-3 {
-  animation-duration: 14.5s;
-  animation-delay: -9s;
-}
-
-@keyframes ambientDiamondOrbit {
-  0%, 100% { transform: translateY(0px) rotate(45deg) scale(1); }
-  50%      { transform: translateY(-13px) rotate(78deg) scale(1.16); }
-}
-
-/* Soft floating stationery dots */
-.ambient-dot {
-  transform-box: fill-box;
-  transform-origin: center center;
-  animation: ambientDotFloat 8.5s ease-in-out infinite;
-}
-
-.ambient-dot-2 { animation-duration: 10.5s; animation-delay: -2.5s; }
-.ambient-dot-3 { animation-duration: 12s;   animation-delay: -5s; }
-.ambient-dot-4 { animation-duration: 9.5s;  animation-delay: -1.5s; }
-.ambient-dot-5 { animation-duration: 13s;   animation-delay: -6.5s; }
-.ambient-dot-6 { animation-duration: 11s;   animation-delay: -3.5s; }
-
-@keyframes ambientDotFloat {
-  0%, 100% { transform: translate(0px, 0px); opacity: 0.65; }
-  50%      { transform: translate(4px, -18px); opacity: 1; }
+@keyframes oliveSwayRightLower {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(-2.6deg) translateY(-3px); }
 }
 
 /* Reduced Motion Respect */
@@ -1242,17 +1230,12 @@ h1, h2, .font-display {
   .liquid-heart-btn,
   .liquid-heart-fill-rect,
   .ambient-rail-bead,
-  .ambient-trace,
-  .ambient-breathe,
-  .ambient-leaf,
-  .ambient-float,
-  .ambient-diamond,
-  .ambient-dot {
+  .wave-contour,
+  .dotted-arc-drift,
+  .dotted-arc-breathe,
+  .olive-sprig {
     transition: none !important;
     animation: none !important;
-  }
-  .ambient-trace {
-    stroke-dasharray: none;
   }
   .ambient-rail-bead {
     display: none;
