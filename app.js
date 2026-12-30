@@ -3167,33 +3167,118 @@
     document.getElementById('btnSendSupportProblem')?.addEventListener('click', handleSendSupportProblem);
   }
 
-  // --- Intro Logo Reveal Splash Controller (Slower Inwards-to-Outwards Iris) ---
+  // --- Intro Logo Reveal Splash Controller (FLIP Fly & Dock into Header) ---
   function initSplashReveal() {
     const splash = document.getElementById('appSplashScreen');
     if (!splash) return;
 
-    let dismissed = false;
-    const dismissSplash = () => {
-      if (dismissed) return;
-      dismissed = true;
-      splash.classList.add('splash-hide');
-      setTimeout(() => {
-        splash.remove();
-      }, 920);
+    const splashLogo = document.getElementById('splashLogoBadge');
+    const splashWord = document.getElementById('splashWordmark');
+    const headerLogo = document.getElementById('navLogoBtn');
+    const headerWord = document.getElementById('navBrandText');
+
+    // Keep real header logo hidden while splash flies in so there is zero double-vision
+    headerLogo?.classList.add('header-logo-waiting');
+    headerWord?.classList.add('header-logo-waiting');
+
+    let flying = false;
+    let cleaned = false;
+
+    const finishDock = () => {
+      if (cleaned) return;
+      cleaned = true;
+      headerLogo?.classList.remove('header-logo-waiting');
+      headerWord?.classList.remove('header-logo-waiting');
+      headerLogo?.classList.add('header-logo-docked');
+      headerWord?.classList.add('header-logo-docked');
+      splash.remove();
     };
 
-    const reducedMotion = prefersReducedMotion();
-    const delayMs = reducedMotion ? 220 : 2200;
-    const timer = setTimeout(dismissSplash, delayMs);
+    const flyToHeader = () => {
+      if (flying) return;
+      flying = true;
+
+      if (prefersReducedMotion() || !splashLogo || !headerLogo) {
+        splash.classList.add('splash-docking');
+        setTimeout(finishDock, 180);
+        return;
+      }
+
+      // 1. Measure current splash positions and target header positions
+      const fromLogo = splashLogo.getBoundingClientRect();
+      const toLogo = headerLogo.getBoundingClientRect();
+
+      const fromWord = splashWord ? splashWord.getBoundingClientRect() : null;
+      const toWord = headerWord ? headerWord.getBoundingClientRect() : null;
+
+      // 2. Pin both elements with fixed coordinates so CSS animations stop fighting transform
+      splashLogo.style.position = 'fixed';
+      splashLogo.style.left = `${fromLogo.left}px`;
+      splashLogo.style.top = `${fromLogo.top}px`;
+      splashLogo.style.width = `${fromLogo.width}px`;
+      splashLogo.style.height = `${fromLogo.height}px`;
+      splashLogo.style.margin = '0';
+      splashLogo.style.zIndex = '10001';
+      splashLogo.style.transform = 'translate(0px, 0px) scale(1)';
+      splashLogo.classList.add('is-flying');
+
+      if (splashWord && fromWord && toWord && toWord.width > 0) {
+        splashWord.style.position = 'fixed';
+        splashWord.style.left = `${fromWord.left}px`;
+        splashWord.style.top = `${fromWord.top}px`;
+        splashWord.style.margin = '0';
+        splashWord.style.zIndex = '10001';
+        splashWord.style.transform = 'translate(0px, 0px) scale(1)';
+        splashWord.style.opacity = '1';
+        splashWord.classList.add('is-flying');
+      }
+
+      // Force layout before kicking off transitions
+      void splashLogo.offsetWidth;
+
+      // 3. Open the cream backdrop via radial iris & glide logo + wordmark straight into the header
+      splash.classList.add('splash-docking');
+
+      if (toLogo.width > 0) {
+        const dxLogo = toLogo.left - fromLogo.left;
+        const dyLogo = toLogo.top - fromLogo.top;
+        const scaleLogo = toLogo.width / fromLogo.width;
+        splashLogo.style.transform = `translate(${dxLogo}px, ${dyLogo}px) scale(${scaleLogo})`;
+        // Match header rounded-xl (12px) after scaling down
+        splashLogo.style.borderRadius = `${Math.round(12 / scaleLogo)}px`;
+        splashLogo.style.boxShadow = '0 4px 12px rgba(217, 84, 30, 0.25)';
+      }
+
+      if (splashWord && fromWord && toWord && toWord.width > 0) {
+        const dxWord = toWord.left - fromWord.left;
+        const dyWord = toWord.top - fromWord.top + (toWord.height - fromWord.height * (toWord.height / fromWord.height)) / 2;
+        const scaleWord = toWord.height / fromWord.height;
+        splashWord.style.transform = `translate(${dxWord}px, ${dyWord}px) scale(${scaleWord})`;
+        splashWord.style.letterSpacing = '-0.025em';
+      }
+
+      // Cross-fade real header wordmark in right as the flying wordmark lands
+      setTimeout(() => {
+        if (splashWord) splashWord.style.opacity = '0';
+        headerWord?.classList.remove('header-logo-waiting');
+        headerWord?.classList.add('header-logo-docked');
+      }, 620);
+
+      // 4. Dock cleanly with zero visual jump
+      setTimeout(finishDock, 920);
+    };
+
+    const delayMs = prefersReducedMotion() ? 220 : 1950;
+    const timer = setTimeout(flyToHeader, delayMs);
 
     splash.addEventListener('click', () => {
       clearTimeout(timer);
-      dismissSplash();
+      flyToHeader();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !dismissed) {
+      if (e.key === 'Escape' && !flying) {
         clearTimeout(timer);
-        dismissSplash();
+        flyToHeader();
       }
     }, { once: true });
   }

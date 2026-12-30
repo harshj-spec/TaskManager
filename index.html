@@ -137,21 +137,22 @@
 </head>
 <body class="bg-[#F3EEE3] text-[#111111] min-h-screen flex flex-col transition-colors duration-200 antialiased selection:bg-[#D9541E] selection:text-[#F3EEE3]">
 
-  <!-- Intro Logo Reveal Splash Screen -->
+  <!-- Intro Logo Reveal Splash Screen (Shared-Element Fly to Header) -->
   <div id="appSplashScreen" role="status" aria-label="Loading TaskFlow" title="Click to skip">
-    <div class="splash-lockup">
-      <div class="splash-logo-badge">
+    <div id="splashBackdrop" class="splash-backdrop" aria-hidden="true"></div>
+    <div id="splashLockup" class="splash-lockup">
+      <div id="splashLogoBadge" class="splash-logo-badge">
         <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path class="splash-draw-board" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
           <path class="splash-draw-check" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 14l2 2 4-4" />
         </svg>
       </div>
-      <div class="splash-text-stack">
+      <div id="splashTextStack" class="splash-text-stack">
         <div class="splash-wordmark-mask">
-          <div class="splash-wordmark">TASKFLOW<span class="splash-dot">.</span></div>
+          <div id="splashWordmark" class="splash-wordmark">TASKFLOW<span class="splash-dot">.</span></div>
         </div>
-        <div class="splash-byline">by <span>Harsh Jha</span></div>
-        <div class="splash-accent-bar"><span></span></div>
+        <div id="splashByline" class="splash-byline">by <span>Harsh Jha</span></div>
+        <div id="splashAccentBar" class="splash-accent-bar"><span></span></div>
       </div>
     </div>
   </div>
