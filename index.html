@@ -162,8 +162,55 @@
   <canvas id="celebrationCanvas" class="pointer-events-none fixed inset-0 z-50 w-full h-full"></canvas>
 
   <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-40 bg-[#FAF9F5]/92 backdrop-blur-md border-b border-slate-200/90">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+  <header class="sticky top-0 z-40 bg-[#FAF9F5]/92 backdrop-blur-md border-b border-slate-200/90 overflow-x-clip">
+    <!-- Top-Left & Top-Right Corner Studio Framing (connects seamlessly to side-margin rails) -->
+    <div class="header-corner header-corner-left" aria-hidden="true">
+      <div class="header-corner-rail"></div>
+      <svg class="header-corner-svg" viewBox="0 0 340 64" fill="none" preserveAspectRatio="xMaxYMid slice">
+        <path class="ambient-breathe" d="M 340 64 A 64 64 0 0 0 276 0" stroke="#355E4B" stroke-width="1.15" stroke-opacity="0.24" stroke-dasharray="3 6"/>
+        <path d="M 340 64 A 118 118 0 0 0 222 0" stroke="#1D2420" stroke-width="0.9" stroke-opacity="0.14"/>
+        <path d="M 0 32 H 322" stroke="#355E4B" stroke-width="0.85" stroke-opacity="0.16" stroke-dasharray="2 8"/>
+        <g class="ambient-leaf ambient-leaf-1">
+          <path d="M 296 42 C 278 36, 268 20, 272 6 C 288 12, 298 26, 296 42 Z" stroke="#355E4B" stroke-width="1.2" stroke-opacity="0.34" fill="#355E4B" fill-opacity="0.09"/>
+          <path d="M 296 42 C 286 28, 279 17, 272 6" stroke="#355E4B" stroke-width="0.85" stroke-opacity="0.28"/>
+        </g>
+        <g class="ambient-leaf ambient-leaf-2">
+          <path d="M 244 48 C 228 42, 218 28, 224 14 C 240 22, 248 34, 244 48 Z" stroke="#8F6A30" stroke-width="1.1" stroke-opacity="0.30" fill="#8F6A30" fill-opacity="0.08"/>
+        </g>
+        <g class="ambient-float ambient-float-1" stroke="#1D2420" stroke-opacity="0.28" stroke-width="1.2">
+          <path d="M 314 16 h8 M 318 12 v8"/>
+        </g>
+        <rect class="ambient-diamond ambient-diamond-1" x="176" y="27" width="8" height="8" stroke="#355E4B" stroke-opacity="0.30" stroke-width="1.1" transform="rotate(45 180 31)"/>
+        <circle class="ambient-dot ambient-dot-1" cx="308" cy="48" r="2.6" fill="#355E4B" fill-opacity="0.38"/>
+        <circle class="ambient-dot ambient-dot-2" cx="122" cy="32" r="2.2" fill="#8F6A30" fill-opacity="0.34"/>
+        <circle cx="326" cy="32" r="2.5" fill="#355E4B" fill-opacity="0.36"/>
+      </svg>
+    </div>
+
+    <div class="header-corner header-corner-right" aria-hidden="true">
+      <div class="header-corner-rail"></div>
+      <svg class="header-corner-svg" viewBox="0 0 340 64" fill="none" preserveAspectRatio="xMinYMid slice">
+        <path class="ambient-breathe ambient-breathe-2" d="M 0 64 A 64 64 0 0 1 64 0" stroke="#355E4B" stroke-width="1.15" stroke-opacity="0.24" stroke-dasharray="3 6"/>
+        <path d="M 0 64 A 118 118 0 0 1 118 0" stroke="#1D2420" stroke-width="0.9" stroke-opacity="0.14"/>
+        <path d="M 18 32 H 340" stroke="#355E4B" stroke-width="0.85" stroke-opacity="0.16" stroke-dasharray="2 8"/>
+        <g class="ambient-leaf ambient-leaf-2">
+          <path d="M 44 42 C 62 36, 72 20, 68 6 C 52 12, 42 26, 44 42 Z" stroke="#355E4B" stroke-width="1.2" stroke-opacity="0.34" fill="#355E4B" fill-opacity="0.09"/>
+          <path d="M 44 42 C 54 28, 61 17, 68 6" stroke="#355E4B" stroke-width="0.85" stroke-opacity="0.28"/>
+        </g>
+        <g class="ambient-leaf ambient-leaf-1">
+          <path d="M 96 48 C 112 42, 122 28, 116 14 C 100 22, 92 34, 96 48 Z" stroke="#8F6A30" stroke-width="1.1" stroke-opacity="0.30" fill="#8F6A30" fill-opacity="0.08"/>
+        </g>
+        <g class="ambient-float ambient-float-2" stroke="#1D2420" stroke-opacity="0.28" stroke-width="1.2">
+          <path d="M 18 16 h8 M 22 12 v8"/>
+        </g>
+        <rect class="ambient-diamond ambient-diamond-2" x="156" y="27" width="8" height="8" stroke="#355E4B" stroke-opacity="0.30" stroke-width="1.1" transform="rotate(45 160 31)"/>
+        <circle class="ambient-dot ambient-dot-3" cx="32" cy="48" r="2.6" fill="#355E4B" fill-opacity="0.38"/>
+        <circle class="ambient-dot ambient-dot-4" cx="218" cy="32" r="2.2" fill="#8F6A30" fill-opacity="0.34"/>
+        <circle cx="14" cy="32" r="2.5" fill="#355E4B" fill-opacity="0.36"/>
+      </svg>
+    </div>
+
+    <div class="relative z-[1] max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       
       <!-- Brand Logo -->
       <div class="flex items-center gap-3">

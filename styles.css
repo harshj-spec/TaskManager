@@ -910,6 +910,72 @@ h1, h2, .font-display {
 }
 
 /* ========================================== */
+/* HEADER TOP-LEFT & TOP-RIGHT CORNER FRAMING */
+/* ========================================== */
+.header-corner {
+  display: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: max(0px, calc((100vw - 76rem) / 2));
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  overflow: hidden;
+  background-image: radial-gradient(rgba(53, 94, 75, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.header-corner-left {
+  left: 0;
+  border-right: 1px solid rgba(53, 94, 75, 0.10);
+}
+
+.header-corner-right {
+  right: 0;
+  border-left: 1px solid rgba(53, 94, 75, 0.10);
+}
+
+@media (min-width: 1248px) {
+  .header-corner {
+    display: block;
+  }
+}
+
+.header-corner-svg {
+  position: absolute;
+  top: 0;
+  width: 340px;
+  height: 100%;
+  display: block;
+}
+
+.header-corner-left .header-corner-svg {
+  right: 0;
+}
+
+.header-corner-right .header-corner-svg {
+  left: 0;
+}
+
+/* Continues the side vertical hairline straight to the top viewport edge */
+.header-corner-rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, rgba(53, 94, 75, 0.10), rgba(29, 36, 32, 0.22));
+}
+
+.header-corner-left .header-corner-rail {
+  right: 14px;
+}
+
+.header-corner-right .header-corner-rail {
+  left: 14px;
+}
+
+/* ========================================== */
 /* AMBIENT SIDE-MARGIN STUDIO ANIMATIONS      */
 /* (Frames outer gutters up to TaskFlow tiles)*/
 /* ========================================== */
@@ -926,8 +992,8 @@ h1, h2, .font-display {
   opacity: 0.92;
   background-image: radial-gradient(rgba(53, 94, 75, 0.09) 1px, transparent 1px);
   background-size: 22px 22px;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 7%, black 90%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, black 7%, black 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 90%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 0%, black 90%, transparent 100%);
   transition: opacity 0.4s ease;
 }
 
