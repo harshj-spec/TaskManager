@@ -1521,7 +1521,15 @@
     const completedCount = completedList.length;
     const percent = totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
 
-    if (metricOverdue) metricOverdue.textContent = overdueCount;
+    if (metricOverdue) {
+      metricOverdue.textContent = overdueCount;
+      metricOverdue.classList.toggle('text-[#8F1D14]', overdueCount > 0);
+      metricOverdue.classList.toggle('text-[#111111]', overdueCount === 0);
+    }
+    const metricOverduePingDot = document.getElementById('metricOverduePingDot');
+    if (metricOverduePingDot) {
+      metricOverduePingDot.classList.toggle('hidden', overdueCount === 0);
+    }
     if (metricDueToday) metricDueToday.textContent = dueTodayCount;
     if (metricTotalPending) metricTotalPending.textContent = pendingList.length;
     if (metricCompleted) metricCompleted.textContent = completedCount;

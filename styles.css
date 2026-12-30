@@ -37,11 +37,17 @@ code, kbd, pre, .font-mono {
   font-family: 'JetBrains Mono', monospace;
 }
 
-/* Warm Surface Harmony */
+/* Warm Surface Harmony (Stationery Hairline Craft) */
 .surface-card,
 .task-card {
   background-color: var(--tf-surface);
   border-color: var(--tf-border);
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04);
+}
+
+h1, h2, .font-display {
+  font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.02em;
 }
 
 ::selection {
