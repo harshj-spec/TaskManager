@@ -280,7 +280,7 @@
       this.init();
       if (!this.ctx) return;
 
-      const colors = ['#D9541E', '#111111', '#E88454', '#B84315', '#5B554C', '#F3EEE3'];
+      const colors = ['#355E4B', '#1D2420', '#8F6A30', '#5C655F', '#B6CCBE', '#F2F1EC'];
       const total = 40;
 
       for (let i = 0; i < total; i++) {
@@ -550,12 +550,12 @@
       borderClass = 'urgency-border-overdue';
 
       if (overdueHours < 1) {
-        urgencyBadgeText = `🚨 OVERDUE by ${Math.max(1, Math.round(overdueHours * 60))}m`;
+        urgencyBadgeText = `Overdue ${Math.max(1, Math.round(overdueHours * 60))}m`;
       } else if (overdueHours < 24) {
-        urgencyBadgeText = `🚨 OVERDUE by ${Math.round(overdueHours)}h`;
+        urgencyBadgeText = `Overdue ${Math.round(overdueHours)}h`;
       } else {
         const days = Math.round(overdueHours / 24);
-        urgencyBadgeText = `🚨 OVERDUE by ${days} day${days > 1 ? 's' : ''}`;
+        urgencyBadgeText = `Overdue ${days} day${days > 1 ? 's' : ''}`;
       }
 
       urgencyScore = 10000 + Math.min(overdueHours * 20, 2000) + basePriorityWeight;
@@ -563,28 +563,28 @@
       urgencyLevel = 'critical';
       borderClass = 'urgency-border-critical';
       const mins = Math.max(1, Math.round(diffHours * 60));
-      urgencyBadgeText = mins < 60 ? `🔥 Due in ${mins}m` : `🔥 Due in ${Math.round(diffHours)}h (${formatTime(dueTimeStr)})`;
+      urgencyBadgeText = mins < 60 ? `Due in ${mins}m` : `Due in ${Math.round(diffHours)}h (${formatTime(dueTimeStr)})`;
       urgencyScore = 6000 + (6 - diffHours) * 200 + basePriorityWeight;
     } else if (diffHours <= 24) {
       urgencyLevel = 'high';
       borderClass = 'urgency-border-high';
-      urgencyBadgeText = `⚡ Due today (${formatTime(dueTimeStr)})`;
+      urgencyBadgeText = `Due today (${formatTime(dueTimeStr)})`;
       urgencyScore = 3000 + (24 - diffHours) * 50 + basePriorityWeight;
     } else if (diffHours <= 48) {
       urgencyLevel = 'medium';
       borderClass = 'urgency-border-medium';
-      urgencyBadgeText = `⏳ Due tomorrow (${formatTime(dueTimeStr)})`;
+      urgencyBadgeText = `Due tomorrow (${formatTime(dueTimeStr)})`;
       urgencyScore = 1500 + (48 - diffHours) * 20 + basePriorityWeight;
     } else if (diffHours <= 168) {
       urgencyLevel = 'normal';
       borderClass = 'urgency-border-normal';
       const daysLeft = Math.ceil(diffHours / 24);
-      urgencyBadgeText = `📅 In ${daysLeft} days`;
+      urgencyBadgeText = `In ${daysLeft} days`;
       urgencyScore = 500 + (168 - diffHours) * 2 + basePriorityWeight;
     } else {
       urgencyLevel = 'normal';
       borderClass = 'urgency-border-normal';
-      urgencyBadgeText = `📅 ${formatDateFriendly(dueDateStr)}`;
+      urgencyBadgeText = `${formatDateFriendly(dueDateStr)}`;
       urgencyScore = 100 + basePriorityWeight;
     }
 
@@ -728,14 +728,16 @@
     const toast = document.createElement('div');
     const colorClass =
       type === 'success'
-        ? 'bg-[#D9541E] text-[#F3EEE3] border-[#B84315]'
+        ? 'bg-[#355E4B] text-[#FAF9F5] border-[#28493A]'
         : type === 'warning'
-        ? 'bg-[#111111] text-[#F3EEE3] border-[#D9541E]'
-        : 'bg-[#111111] text-[#F3EEE3] border-[#2E2B27]';
+        ? 'bg-[#1D2420] text-[#FAF9F5] border-[#8F6A30]'
+        : 'bg-[#1D2420] text-[#FAF9F5] border-[#313B35]';
 
-    toast.className = `toast-item px-4 py-3 rounded-2xl shadow-2xl border text-xs font-semibold flex items-center gap-2.5 transition-all ${colorClass}`;
+    toast.className = `toast-item px-4 py-3 rounded-xl shadow-lg border text-xs font-medium flex items-center gap-2 transition-all ${colorClass}`;
     toast.innerHTML = `
-      <span>${type === 'success' ? '✅' : 'ℹ️'}</span>
+      ${type === 'success'
+        ? '<svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
+        : '<svg class="w-3.5 h-3.5 flex-shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'}
       <span>${escapeHtml(msg)}</span>
     `;
 
@@ -1259,7 +1261,7 @@
       if (userAvatar) userAvatar.textContent = namePart.charAt(0).toUpperCase();
       if (userName) userName.textContent = namePart;
     } else {
-      if (userAvatar) userAvatar.textContent = '👤';
+      if (userAvatar) userAvatar.textContent = 'U';
       if (userName) userName.textContent = 'Log In / Sign Up';
     }
   }
@@ -1281,7 +1283,7 @@
       lockScreen?.classList.remove('hidden');
       dashboard?.classList.add('hidden');
 
-      if (userAvatar) userAvatar.textContent = '👤';
+      if (userAvatar) userAvatar.textContent = 'U';
       if (userName) userName.textContent = 'Log In / Sign Up';
     }
   }
@@ -1523,8 +1525,8 @@
 
     if (metricOverdue) {
       metricOverdue.textContent = overdueCount;
-      metricOverdue.classList.toggle('text-[#8F1D14]', overdueCount > 0);
-      metricOverdue.classList.toggle('text-[#111111]', overdueCount === 0);
+      metricOverdue.classList.toggle('text-[#9B4035]', overdueCount > 0);
+      metricOverdue.classList.toggle('text-[#1D2420]', overdueCount === 0);
     }
     const metricOverduePingDot = document.getElementById('metricOverduePingDot');
     if (metricOverduePingDot) {
@@ -1606,14 +1608,14 @@
       isCompleted ? 'opacity-70 bg-slate-50/50' : urgency.borderClass
     }`;
 
-    const categoryIcons = {
-      Work: '💼',
-      Personal: '🏡',
-      Finance: '💰',
-      Health: '💪',
-      Study: '📚',
-      Routine: '🔁',
-      General: '✨'
+    const categoryDots = {
+      Work: '#355E4B',
+      Personal: '#6C736B',
+      Finance: '#8F6A30',
+      Health: '#4F7762',
+      Study: '#455A6B',
+      Routine: '#5C655F',
+      General: '#8A8D86'
     };
 
     const subtasks = task.subtasks || [];
@@ -1657,39 +1659,43 @@
                   ${safeUrgencyText}
                 </span>
               ` : `
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                  ✓ Done
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  Done
                 </span>
               `}
 
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                ${categoryIcons[task.category] || '✨'} ${safeCat}
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 inline-flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full" style="background:${categoryDots[task.category] || '#8A8D86'}"></span>
+                ${safeCat}
               </span>
 
               ${task.isDaily ? `
-                <span title="Repeats every day" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 border border-violet-200">
-                  🔁 Daily Routine
+                <span title="Repeats every day" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-violet-50 text-violet-700 border border-violet-200 inline-flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                  Daily
                 </span>
-                ${streak > 0 ? `<span title="${streak} day streak" class="text-[11px] font-extrabold px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-700">🔥 ${streak}d</span>` : ''}
+                ${streak > 0 ? `<span title="${streak} day streak" class="text-[11px] font-medium tabular-nums px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">Streak ${streak}d</span>` : ''}
               ` : ''}
 
               ${task.isWeekly ? `
-                <span title="Repeats ${escapeHtml(weeklyLabel)}" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200">
-                  📆 ${escapeHtml(weeklyLabel)}
+                <span title="Repeats ${escapeHtml(weeklyLabel)}" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 inline-flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  ${escapeHtml(weeklyLabel)}
                 </span>
-                ${weeklyStreak > 0 ? `<span title="${weeklyStreak} scheduled occurrence${weeklyStreak > 1 ? 's' : ''} in a row" class="text-[11px] font-extrabold px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-700">🔥 ${weeklyStreak}w</span>` : ''}
+                ${weeklyStreak > 0 ? `<span title="${weeklyStreak} scheduled occurrence${weeklyStreak > 1 ? 's' : ''} in a row" class="text-[11px] font-medium tabular-nums px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">Streak ${weeklyStreak}w</span>` : ''}
               ` : ''}
 
               ${isMultiSchedule ? `
-                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 border border-sky-200">
-                  📅 ${task.schedules.length} dates scheduled
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-sky-100 text-sky-700 border border-sky-200">
+                  ${task.schedules.length} dates
                 </span>
               ` : ''}
 
               ${targetTime || targetDate ? `
-                <span class="text-[11px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md flex items-center gap-1">
-                  <span>⏰</span>
-                  <span>${safeTargetDateText} ${targetTime ? '@ ' + safeTargetTimeText : ''}</span>
+                <span class="text-[11px] font-medium tabular-nums text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md inline-flex items-center gap-1">
+                  <svg class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  <span>${safeTargetDateText} ${targetTime ? '&middot; ' + safeTargetTimeText : ''}</span>
                 </span>
               ` : ''}
             </div>
@@ -1706,7 +1712,7 @@
                   </button>
                 `;
               })() : ''}
-              <button type="button" title="${isFav ? 'Remove from focus favorites' : 'Pin with Liquid Heart'}" aria-pressed="${isFav ? 'true' : 'false'}" class="liquid-heart-btn btn-card-heart p-1.5 text-slate-400 hover:text-[#D9541E] rounded-lg hover:bg-slate-100 ${isFav ? 'is-favorite' : ''}">
+              <button type="button" title="${isFav ? 'Remove from focus favorites' : 'Pin as focus task'}" aria-pressed="${isFav ? 'true' : 'false'}" class="liquid-heart-btn btn-card-heart p-1.5 text-slate-400 hover:text-[#355E4B] rounded-lg hover:bg-slate-100 ${isFav ? 'is-favorite' : ''}">
                 <svg class="liquid-heart-svg w-4 h-4" viewBox="0 0 24 24" fill="none">
                   <defs>
                     <clipPath id="${heartClipId}">
@@ -1714,8 +1720,8 @@
                     </clipPath>
                   </defs>
                   <g clip-path="url(#${heartClipId})">
-                    <rect class="liquid-heart-fill-rect" x="-8" y="${isFav ? '0' : '24'}" width="40" height="26" fill="#D9541E"/>
-                    <path class="liquid-heart-wave" d="M-12 ${isFav ? '2' : '25'} Q -6 ${isFav ? '0' : '23'}, 0 ${isFav ? '2' : '25'} T 12 ${isFav ? '2' : '25'} T 24 ${isFav ? '2' : '25'} T 36 ${isFav ? '2' : '25'} V 30 H -12 Z" fill="#D9541E"/>
+                    <rect class="liquid-heart-fill-rect" x="-8" y="${isFav ? '0' : '24'}" width="40" height="26" fill="#355E4B"/>
+                    <path class="liquid-heart-wave" d="M-12 ${isFav ? '2' : '25'} Q -6 ${isFav ? '0' : '23'}, 0 ${isFav ? '2' : '25'} T 12 ${isFav ? '2' : '25'} T 24 ${isFav ? '2' : '25'} T 36 ${isFav ? '2' : '25'} V 30 H -12 Z" fill="#355E4B"/>
                   </g>
                   <path stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M12 20.6l-1.45-1.32C5.4 14.62 2 11.53 2 7.75 2 4.66 4.42 2.25 7.5 2.25c1.74 0 3.41.81 4.5 2.09a5.98 5.98 0 014.5-2.09C19.58 2.25 22 4.66 22 7.75c0 3.78-3.4 6.87-8.55 11.54L12 20.6z"/>
                 </svg>
@@ -1966,7 +1972,7 @@
       const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
       const y = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
       particleCelebration.burst(x, y);
-      showToast(`Completed "${task.title}"! 🎉`, 'success');
+      showToast(`Completed "${task.title}"`, 'success');
     } else {
       soundSynth.playUncheck();
       showToast(`Moved "${task.title}" back to Pending.`, 'info');
@@ -2190,33 +2196,31 @@
       if (sentDirectly) {
         banner.className = 'p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 animate-flow-in flex flex-col gap-2';
         banner.innerHTML = `
-          <div class="flex items-center gap-2 font-bold text-sm">
-            <span>✅</span>
-            <span>Problem report delivered to <strong>${targetEmail}</strong>!</span>
+          <div class="flex items-center gap-2 font-semibold text-sm">
+            <span>Problem report delivered to <strong>${targetEmail}</strong></span>
           </div>
           <p class="text-[11px] text-emerald-700">
             Thank you! Your issue was sent automatically to our email backend.
             <em>(First-time note: Check your inbox or spam for a one-time activation confirmation from FormSubmit if you don't see it immediately).</em>
           </p>
           <div class="pt-1 flex items-center gap-2">
-            <a href="${gmailWebUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] shadow-sm transition">
-              <span>View / Send in Gmail Web ↗</span>
+            <a href="${gmailWebUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-[11px] transition">
+              <span>View / Send in Gmail Web</span>
             </a>
           </div>
         `;
       } else {
-        banner.className = 'p-4 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-900 animate-flow-in flex flex-col gap-2';
+        banner.className = 'p-4 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 animate-flow-in flex flex-col gap-2';
         banner.innerHTML = `
-          <div class="flex items-center gap-2 font-bold text-sm">
-            <span>📬</span>
+          <div class="flex items-center gap-2 font-semibold text-sm">
             <span>Ready to deliver to <strong>${targetEmail}</strong></span>
           </div>
           <p class="text-[11px] text-blue-700">
             Click below to open directly in Gmail Web or your email client:
           </p>
           <div class="pt-1 flex flex-wrap items-center gap-2">
-            <a href="${gmailWebUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition">
-              <span>Open in Gmail Web ↗</span>
+            <a href="${gmailWebUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs transition">
+              <span>Open in Gmail Web</span>
             </a>
             <a href="${mailtoUrl}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs transition">
               <span>Open in Desktop Email App</span>
@@ -3255,7 +3259,7 @@
         splashLogo.style.transform = `translate(${dxLogo}px, ${dyLogo}px) scale(${scaleLogo})`;
         // Match header rounded-xl (12px) after scaling down
         splashLogo.style.borderRadius = `${Math.round(12 / scaleLogo)}px`;
-        splashLogo.style.boxShadow = '0 4px 12px rgba(217, 84, 30, 0.25)';
+        splashLogo.style.boxShadow = '0 4px 12px rgba(53, 94, 75, 0.22)';
       }
 
       if (splashWord && fromWord && toWord && toWord.width > 0) {

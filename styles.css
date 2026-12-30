@@ -1,25 +1,25 @@
-﻿/* TaskFlow — Editorial Cream, Ink & Burnt Orange Theme System */
+﻿/* TaskFlow — Sage & Linen Scandinavian Studio Theme System */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap');
 
 :root {
-  --tf-cream: #F3EEE3;
-  --tf-surface: #FAF7F1;
-  --tf-well: #EAE3D3;
-  --tf-border: rgba(17, 17, 17, 0.13);
-  --tf-ink: #111111;
-  --tf-ink-soft: #4A453D;
-  --tf-ink-muted: #70695D;
-  --tf-orange: #D9541E;
-  --tf-orange-dark: #B84315;
-  --tf-orange-soft: #FBEAE2;
-  --tf-orange-border: rgba(217, 84, 30, 0.35);
+  --tf-cream: #F2F1EC;
+  --tf-surface: #FAF9F5;
+  --tf-well: #E5E4DC;
+  --tf-border: rgba(29, 36, 32, 0.13);
+  --tf-ink: #1D2420;
+  --tf-ink-soft: #454F49;
+  --tf-ink-muted: #5C655F;
+  --tf-orange: #355E4B;
+  --tf-orange-dark: #28493A;
+  --tf-orange-soft: #E2EBE5;
+  --tf-orange-border: rgba(53, 94, 75, 0.30);
 
-  --color-overdue: #8F1D14;
-  --color-critical: #D9541E;
-  --color-high: #B84315;
-  --color-medium: #4A453D;
-  --color-normal: #70695D;
+  --color-overdue: #9B4035;
+  --color-critical: #8F6A30;
+  --color-high: #355E4B;
+  --color-medium: #454F49;
+  --color-normal: #7E8680;
   color-scheme: light;
 }
 
@@ -42,7 +42,7 @@ code, kbd, pre, .font-mono {
 .task-card {
   background-color: var(--tf-surface);
   border-color: var(--tf-border);
-  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04);
+  box-shadow: 0 1px 2px rgba(29, 36, 32, 0.04);
 }
 
 h1, h2, .font-display {
@@ -64,49 +64,49 @@ h1, h2, .font-display {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(17, 17, 17, 0.22);
+  background: rgba(29, 36, 32, 0.22);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(217, 84, 30, 0.65);
+  background: rgba(53, 94, 75, 0.55);
 }
 
-/* Interactive Task Cards */
+/* Interactive Task Cards (Calm Stationery Lift) */
 .task-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(17, 17, 17, 0.09);
-  border-color: rgba(17, 17, 17, 0.22);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(29, 36, 32, 0.06);
+  border-color: rgba(29, 36, 32, 0.22);
 }
 
-/* Urgency borders (Palette-matched) */
+/* Urgency borders (Sage & Linen cohesive tones) */
 .urgency-border-overdue {
-  border-left-width: 4px !important;
-  border-left-color: #8F1D14 !important;
+  border-left-width: 3px !important;
+  border-left-color: #9B4035 !important;
 }
 .urgency-border-critical {
-  border-left-width: 4px !important;
-  border-left-color: #D9541E !important;
+  border-left-width: 3px !important;
+  border-left-color: #8F6A30 !important;
 }
 .urgency-border-high {
-  border-left-width: 4px !important;
-  border-left-color: #B84315 !important;
+  border-left-width: 3px !important;
+  border-left-color: #355E4B !important;
 }
 .urgency-border-medium {
-  border-left-width: 4px !important;
-  border-left-color: #111111 !important;
+  border-left-width: 3px !important;
+  border-left-color: #5C655F !important;
 }
 .urgency-border-normal {
-  border-left-width: 4px !important;
-  border-left-color: #A69C8B !important;
+  border-left-width: 3px !important;
+  border-left-color: #C3C1B7 !important;
 }
 
-/* Crisp Ink & Burnt Orange Checkbox */
+/* Crisp Ink & Studio Sage Checkbox */
 .task-checkbox {
   appearance: none;
   -webkit-appearance: none;
   width: 22px;
   height: 22px;
-  border: 2px solid rgba(17, 17, 17, 0.32);
+  border: 2px solid rgba(29, 36, 32, 0.30);
   border-radius: 7px;
   cursor: pointer;
   display: inline-grid;
@@ -124,7 +124,7 @@ h1, h2, .font-display {
 .task-checkbox:checked {
   background-color: var(--tf-ink);
   border-color: var(--tf-ink);
-  box-shadow: 0 4px 12px rgba(17, 17, 17, 0.22);
+  box-shadow: 0 4px 12px rgba(29, 36, 32, 0.20);
 }
 
 .task-checkbox:checked::before {
@@ -147,14 +147,14 @@ h1, h2, .font-display {
   color: var(--tf-cream);
   background-color: var(--tf-ink);
   font-weight: 700;
-  box-shadow: 0 2px 8px rgba(17, 17, 17, 0.18);
+  box-shadow: 0 2px 8px rgba(29, 36, 32, 0.16);
 }
 
 .tab-btn.active {
   background-color: var(--tf-surface);
   color: var(--tf-orange-dark);
-  box-shadow: 0 1px 4px rgba(17, 17, 17, 0.12);
-  border: 1px solid rgba(17, 17, 17, 0.08);
+  box-shadow: 0 1px 4px rgba(29, 36, 32, 0.10);
+  border: 1px solid rgba(29, 36, 32, 0.08);
 }
 
 /* Weekly & Repeat Mode Controls */
@@ -168,12 +168,12 @@ h1, h2, .font-display {
 .repeat-mode-btn.active {
   background-color: var(--tf-orange);
   color: var(--tf-cream);
-  box-shadow: 0 2px 8px rgba(217, 84, 30, 0.3);
+  box-shadow: 0 2px 8px rgba(53, 94, 75, 0.25);
 }
 
 .weekly-day-btn {
   background-color: var(--tf-surface);
-  border-color: rgba(17, 17, 17, 0.18);
+  border-color: rgba(29, 36, 32, 0.16);
   color: var(--tf-ink-soft);
 }
 .weekly-day-btn:hover {
@@ -185,13 +185,13 @@ h1, h2, .font-display {
   background-color: var(--tf-orange);
   border-color: var(--tf-orange-dark);
   color: var(--tf-cream);
-  box-shadow: 0 3px 10px rgba(217, 84, 30, 0.3);
+  box-shadow: 0 2px 8px rgba(53, 94, 75, 0.25);
 }
 
 .weekly-filter-pill {
   background-color: var(--tf-surface);
   color: var(--tf-ink-soft);
-  border: 1px solid rgba(17, 17, 17, 0.15);
+  border: 1px solid rgba(29, 36, 32, 0.14);
 }
 .weekly-filter-pill:hover {
   background-color: var(--tf-orange-soft);
@@ -202,7 +202,7 @@ h1, h2, .font-display {
   background-color: var(--tf-ink);
   color: var(--tf-cream);
   border-color: var(--tf-ink);
-  box-shadow: 0 2px 6px rgba(17, 17, 17, 0.22);
+  box-shadow: 0 2px 6px rgba(29, 36, 32, 0.18);
 }
 
 /* Stagger Animation for Tile Replacement Area */
@@ -277,16 +277,16 @@ h1, h2, .font-display {
 
 /* Impact vs Effort Matrix badge */
 .badge-roi-quickwin {
-  background: linear-gradient(135deg, #111111 0%, #2E2B27 100%);
-  color: #F3EEE3;
+  background: linear-gradient(135deg, #1D2420 0%, #313B35 100%);
+  color: #F2F1EC;
 }
 .badge-roi-strategic {
-  background: linear-gradient(135deg, #D9541E 0%, #B84315 100%);
-  color: #F3EEE3;
+  background: linear-gradient(135deg, #355E4B 0%, #28493A 100%);
+  color: #F2F1EC;
 }
 .badge-roi-polish {
-  background: linear-gradient(135deg, #4A453D 0%, #111111 100%);
-  color: #F3EEE3;
+  background: linear-gradient(135deg, #454F49 0%, #1D2420 100%);
+  color: #F2F1EC;
 }
 
 /* ========================================== */
@@ -353,7 +353,7 @@ h1, h2, .font-display {
   justify-content: center;
   flex-shrink: 0;
   transform-origin: center center;
-  box-shadow: 0 24px 52px rgba(217, 84, 30, 0.32), 0 4px 12px rgba(17, 17, 17, 0.14);
+  box-shadow: 0 22px 44px rgba(53, 94, 75, 0.24), 0 4px 12px rgba(29, 36, 32, 0.12);
   transform: scale(0.45) rotate(-8deg);
   opacity: 0;
   animation: splashBadgePop 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
@@ -452,7 +452,7 @@ h1, h2, .font-display {
   min-width: 120px;
   height: 3px;
   border-radius: 9999px;
-  background-color: rgba(17, 17, 17, 0.12);
+  background-color: rgba(29, 36, 32, 0.12);
   overflow: hidden;
   opacity: 0;
   animation: splashFadeUp 0.35s ease 0.68s forwards;
@@ -550,7 +550,7 @@ h1, h2, .font-display {
   width: 0;
   border-radius: 0.5rem;
   background-color: var(--tf-ink);
-  box-shadow: 0 2px 8px rgba(17, 17, 17, 0.2);
+  box-shadow: 0 2px 8px rgba(29, 36, 32, 0.16);
   pointer-events: none;
   z-index: 0;
   opacity: 0;
@@ -568,8 +568,8 @@ h1, h2, .font-display {
   width: 0;
   border-radius: 0.5rem;
   background-color: var(--tf-surface);
-  border: 1px solid rgba(17, 17, 17, 0.08);
-  box-shadow: 0 2px 6px rgba(17, 17, 17, 0.12);
+  border: 1px solid rgba(29, 36, 32, 0.08);
+  box-shadow: 0 2px 6px rgba(29, 36, 32, 0.10);
   pointer-events: none;
   z-index: 0;
   opacity: 0;
@@ -606,7 +606,7 @@ h1, h2, .font-display {
   width: 0;
   border-radius: 0.5rem;
   background-color: var(--tf-orange);
-  box-shadow: 0 2px 8px rgba(217, 84, 30, 0.3);
+  box-shadow: 0 2px 8px rgba(53, 94, 75, 0.25);
   pointer-events: none;
   z-index: 0;
   opacity: 0;
@@ -650,7 +650,7 @@ h1, h2, .font-display {
 .hold-delete-fill {
   position: absolute;
   inset: 0;
-  background-color: rgba(143, 29, 20, 0.22);
+  background-color: rgba(155, 64, 53, 0.20);
   transform-origin: left center;
   transform: scaleX(0);
   pointer-events: none;
@@ -661,8 +661,8 @@ h1, h2, .font-display {
   transition: transform 0.68s linear;
 }
 .hold-delete-btn.is-holding {
-  color: #8F1D14 !important;
-  border-color: rgba(143, 29, 20, 0.45) !important;
+  color: #9B4035 !important;
+  border-color: rgba(155, 64, 53, 0.40) !important;
   animation: holdTremor 0.14s ease-in-out infinite alternate;
 }
 @keyframes holdTremor {
@@ -717,8 +717,8 @@ h1, h2, .font-display {
   width: 34px;
   height: 34px;
   border-radius: 0.75rem;
-  background-color: #EAE3D3;
-  border: 1px solid rgba(17, 17, 17, 0.13);
+  background-color: #E5E4DC;
+  border: 1px solid rgba(29, 36, 32, 0.13);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -730,9 +730,9 @@ h1, h2, .font-display {
 }
 .search-expand-wrap.is-expanded {
   width: 224px;
-  background-color: #FAF7F1;
+  background-color: #FAF9F5;
   border-color: var(--tf-orange);
-  box-shadow: 0 0 0 3px rgba(217, 84, 30, 0.14);
+  box-shadow: 0 0 0 3px rgba(53, 94, 75, 0.14);
 }
 .search-expand-icon {
   position: relative;
@@ -770,7 +770,7 @@ h1, h2, .font-display {
   .search-expand-wrap {
     flex: 1;
     width: auto;
-    background-color: #FAF7F1;
+    background-color: #FAF9F5;
   }
   .search-expand-wrap.is-expanded {
     width: auto;
@@ -795,7 +795,7 @@ h1, h2, .font-display {
   border-radius: 9999px !important;
   background-color: var(--tf-well) !important;
   color: var(--tf-ink) !important;
-  box-shadow: inset 0 1px 2px rgba(17, 17, 17, 0.14) !important;
+  box-shadow: inset 0 1px 2px rgba(29, 36, 32, 0.12) !important;
   padding-left: 1.5rem !important;
   padding-right: 1.5rem !important;
 }
@@ -823,7 +823,7 @@ h1, h2, .font-display {
 /* 8. Skeleton Handoff (Shimmer Reveal) */
 .task-skeleton-card {
   border-radius: 1rem;
-  border: 1px solid rgba(17, 17, 17, 0.08);
+  border: 1px solid rgba(29, 36, 32, 0.08);
   background-color: var(--tf-surface);
   padding: 1rem;
   overflow: hidden;
@@ -831,7 +831,7 @@ h1, h2, .font-display {
 }
 .skeleton-bar {
   border-radius: 0.5rem;
-  background: linear-gradient(90deg, #EAE3D3 25%, #F8F4EC 50%, #EAE3D3 75%);
+  background: linear-gradient(90deg, #E5E4DC 25%, #F2F1EC 50%, #E5E4DC 75%);
   background-size: 200% 100%;
   animation: skeletonShimmer 1.1s ease-in-out infinite;
 }
@@ -863,7 +863,7 @@ h1, h2, .font-display {
 .velocity-tilt-card.is-tilting {
   transition: box-shadow 0.15s ease, border-color 0.15s ease;
   z-index: 5;
-  box-shadow: 0 14px 30px rgba(17, 17, 17, 0.12);
+  box-shadow: 0 14px 30px rgba(29, 36, 32, 0.10);
 }
 
 /* 10. Liquid Heart (Focus / Favorite Glass Fill & Slosh) */
@@ -909,6 +909,258 @@ h1, h2, .font-display {
   100% { transform: translateX(0) translateY(0); }
 }
 
+/* ========================================== */
+/* AMBIENT SIDE-MARGIN STUDIO ANIMATIONS      */
+/* (Frames outer gutters up to TaskFlow tiles)*/
+/* ========================================== */
+.ambient-margin {
+  display: none;
+  position: fixed;
+  top: 4rem;
+  bottom: 0;
+  width: max(0px, calc((100vw - 76rem) / 2));
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 0.92;
+  background-image: radial-gradient(rgba(53, 94, 75, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 7%, black 90%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 7%, black 90%, transparent 100%);
+  transition: opacity 0.4s ease;
+}
+
+.ambient-margin-left {
+  left: 0;
+  border-right: 1px solid rgba(53, 94, 75, 0.10);
+}
+
+.ambient-margin-right {
+  right: 0;
+  border-left: 1px solid rgba(53, 94, 75, 0.10);
+}
+
+/* Appear strictly outside the max-w-7xl px-8 (76rem) dashboard column */
+@media (min-width: 1248px) {
+  .ambient-margin {
+    display: block;
+  }
+}
+
+@media (min-width: 1440px) {
+  .ambient-margin {
+    opacity: 1;
+  }
+}
+
+.ambient-art-svg {
+  position: absolute;
+  top: 0;
+  width: 340px;
+  height: 100%;
+  display: block;
+}
+
+.ambient-margin-left .ambient-art-svg {
+  right: 0;
+}
+
+.ambient-margin-right .ambient-art-svg {
+  left: 0;
+}
+
+/* Crisp vertical hairline rail hugging the TaskFlow tile edge */
+.ambient-rail-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(29, 36, 32, 0.18) 12%,
+    rgba(53, 94, 75, 0.34) 50%,
+    rgba(29, 36, 32, 0.18) 88%,
+    transparent 100%
+  );
+}
+
+.ambient-margin-left .ambient-rail-line {
+  right: 14px;
+}
+
+.ambient-margin-right .ambient-rail-line {
+  left: 14px;
+}
+
+/* Traveling calm beads along each drafting rail */
+.ambient-rail-bead {
+  position: absolute;
+  left: -3px;
+  width: 7px;
+  height: 44px;
+  border-radius: 9999px;
+  background: linear-gradient(to bottom, transparent, rgba(53, 94, 75, 0.72), transparent);
+  animation: ambientBeadDown 11s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.ambient-rail-bead-alt {
+  height: 28px;
+  background: linear-gradient(to bottom, transparent, rgba(143, 106, 48, 0.68), transparent);
+  animation: ambientBeadDown 15s cubic-bezier(0.45, 0.05, 0.55, 0.95) -7s infinite;
+}
+
+.ambient-rail-bead-up {
+  height: 44px;
+  animation: ambientBeadUp 12.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) -2s infinite;
+}
+
+.ambient-rail-bead-up-alt {
+  height: 28px;
+  background: linear-gradient(to bottom, transparent, rgba(143, 106, 48, 0.68), transparent);
+  animation: ambientBeadUp 16.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) -8s infinite;
+}
+
+@keyframes ambientBeadDown {
+  0%   { top: -6%; opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { top: 104%; opacity: 0; }
+}
+
+@keyframes ambientBeadUp {
+  0%   { top: 104%; opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { top: -6%; opacity: 0; }
+}
+
+/* Slow continuous contour line tracing */
+.ambient-trace {
+  stroke-dasharray: 28 14 14 44;
+  animation: ambientTraceFlow 20s linear infinite;
+}
+
+.ambient-trace-2 {
+  stroke-dasharray: 22 20 12 46;
+  animation-duration: 26s;
+  animation-direction: reverse;
+}
+
+.ambient-trace-3 {
+  stroke-dasharray: 16 30 10 44;
+  animation-duration: 24s;
+  animation-delay: -6s;
+}
+
+@keyframes ambientTraceFlow {
+  0%   { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -200; }
+}
+
+/* Breathing concentric arcs anchored to tile edge */
+.ambient-breathe {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: ambientArcBreathe 10s ease-in-out infinite;
+}
+
+.ambient-breathe-2 {
+  animation-duration: 13s;
+  animation-delay: -4s;
+}
+
+@keyframes ambientArcBreathe {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50%      { transform: scale(1.055); opacity: 1; }
+}
+
+/* Gently swaying botanical silhouettes */
+.ambient-leaf {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: ambientLeafSway 9.5s ease-in-out infinite;
+}
+
+.ambient-leaf-2 {
+  animation-duration: 12s;
+  animation-delay: -3.5s;
+}
+
+.ambient-leaf-3 {
+  transform-origin: right center;
+  animation-duration: 11s;
+  animation-delay: -6.5s;
+}
+
+@keyframes ambientLeafSway {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50%      { transform: translateY(-11px) rotate(4.2deg); }
+}
+
+/* Drifting registration crosshairs */
+.ambient-float {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: ambientFloatDrift 11s ease-in-out infinite;
+}
+
+.ambient-float-2 {
+  animation-duration: 14s;
+  animation-delay: -4.5s;
+}
+
+.ambient-float-3 {
+  animation-duration: 15.5s;
+  animation-delay: -8s;
+}
+
+@keyframes ambientFloatDrift {
+  0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.72; }
+  50%      { transform: translateY(-16px) rotate(18deg); opacity: 1; }
+}
+
+/* Slowly rotating hairline diamonds */
+.ambient-diamond {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: ambientDiamondOrbit 13s ease-in-out infinite;
+}
+
+.ambient-diamond-2 {
+  animation-duration: 16s;
+  animation-delay: -5s;
+}
+
+.ambient-diamond-3 {
+  animation-duration: 14.5s;
+  animation-delay: -9s;
+}
+
+@keyframes ambientDiamondOrbit {
+  0%, 100% { transform: translateY(0px) rotate(45deg) scale(1); }
+  50%      { transform: translateY(-13px) rotate(78deg) scale(1.16); }
+}
+
+/* Soft floating stationery dots */
+.ambient-dot {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: ambientDotFloat 8.5s ease-in-out infinite;
+}
+
+.ambient-dot-2 { animation-duration: 10.5s; animation-delay: -2.5s; }
+.ambient-dot-3 { animation-duration: 12s;   animation-delay: -5s; }
+.ambient-dot-4 { animation-duration: 9.5s;  animation-delay: -1.5s; }
+.ambient-dot-5 { animation-duration: 13s;   animation-delay: -6.5s; }
+.ambient-dot-6 { animation-duration: 11s;   animation-delay: -3.5s; }
+
+@keyframes ambientDotFloat {
+  0%, 100% { transform: translate(0px, 0px); opacity: 0.65; }
+  50%      { transform: translate(4px, -18px); opacity: 1; }
+}
+
 /* Reduced Motion Respect */
 @media (prefers-reduced-motion: reduce) {
   .nav-glide-pill,
@@ -922,9 +1174,22 @@ h1, h2, .font-display {
   .btn-progress-morph,
   .velocity-tilt-card,
   .liquid-heart-btn,
-  .liquid-heart-fill-rect {
+  .liquid-heart-fill-rect,
+  .ambient-rail-bead,
+  .ambient-trace,
+  .ambient-breathe,
+  .ambient-leaf,
+  .ambient-float,
+  .ambient-diamond,
+  .ambient-dot {
     transition: none !important;
     animation: none !important;
+  }
+  .ambient-trace {
+    stroke-dasharray: none;
+  }
+  .ambient-rail-bead {
+    display: none;
   }
   .skeleton-bar,
   .task-card-reveal,
